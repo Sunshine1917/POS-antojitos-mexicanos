@@ -22,7 +22,7 @@ def crear_pedido(comanda:Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_db
          precio_total = 0
          cursor.execute(
               "INSERT INTO ORDEN (FechaHora, NombreCliente,Total,Estado) VALUES(?,?,?,?);",
-              (currentTime,comanda.NombreCliente,precio_total,'Abierta')
+              (currentTime,comanda.NombreCliente,precio_total,'ABIERTA')
          )
          orden_id = cursor.lastrowid
 
