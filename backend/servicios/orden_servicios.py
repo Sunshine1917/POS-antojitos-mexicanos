@@ -1,7 +1,7 @@
-from collections import defaultdict
+from schemas.orden import Orden
 from errores import ErrorEstadoOrdenInvalido, ErrorIdNoEncontrado
 
-def actualizar_orden(cursor,orden_id,comanda):
+def actualizar_orden(cursor,orden_id: int,comanda: Orden):
     cursor.execute(
         "SELECT Estado FROM ORDEN WHERE OrdenID=?;",
         (orden_id,)

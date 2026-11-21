@@ -1,7 +1,7 @@
 from collections import defaultdict 
 from errores import ErrorIdNoEncontrado, ErrorPadreInexistente
 
-def search_platillo(cursor, platillo_id):
+def search_platillo(cursor, platillo_id:int):
      cursor.execute(
           "SELECT PrecioActual FROM PLATILLO WHERE PlatilloID = ?",
           (platillo_id,) 
