@@ -79,7 +79,8 @@ def test_modificador_acepta_cantidad_uno(detalle_orden_base):
     cursor.execute(
         "SELECT Cantidad FROM ORDEN_DETALLE_MODIFICADOR WHERE DetalleID = ?;", (detalle_orden_base["detalle_id"],)
     )
-    assert cursor.fetchone() == (1,)
+    fila = cursor.fetchone()
+    assert fila["Cantidad"]== 1
 
 
 def test_get_db_activa_foreign_keys(tmp_path, monkeypatch):

@@ -8,6 +8,7 @@ def db_conexion(tmp_path):
     inicializar_db(ruta_temp)
 
     conexion = sqlite3.connect(ruta_temp)
+    conexion.row_factory = sqlite3.Row
     conexion.execute("PRAGMA foreign_keys = ON;")
 
     yield conexion
