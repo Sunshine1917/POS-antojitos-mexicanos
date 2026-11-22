@@ -1,52 +1,137 @@
 import pytest
-from servicios.orden_servicios import actualizar_orden
+from servicios.orden_servicios import actualizar_orden, eliminar_contenido_orden
 from schemas.orden import Orden, Pedido
 from errores import ErrorIdNoEncontrado, ErrorEstadoOrdenInvalido
+
 
 @pytest.fixture
 def comanda_valida():
     return Orden(
-        NombreCliente = "Cliente Prueba",
+        NombreCliente="Cliente Prueba",
         Platillos=[
             Pedido(
-                Platillo = 1,
-                Cantidad = 1,
+                Platillo=1,
+                Cantidad=1,
             )
         ],
     )
+
+
+@pytest.fixture
+def dos_ordenes_con_contenido(db_conexion):
+    cursor = db_conexion.cursor()
+    cursor.executemany(
+        "INSERT INTO PLATILLO (PlatilloID, Name, PrecioActual, Activo) VALUES(?,?,?,?);",
+        [
+            (1, "Torta", 2500, 1),
+            (2, "Taco", 1500, 1),
+        ],
+    )
+    cursor.executemany(
+        "INSERT INTO MODIFICADOR (ModificadorID, Name, PrecioExtra) VALUES(?,?,?)",
+        [
+            (1, "Extra pollo", 800),
+            (2, "Sin cebolla", 0),
+        ],
+    )
+    cursor.executemany(
+        "INSERT INTO ORDEN (OrdenID, FechaHora, NombreCliente, Total, Estado) VALUES(?,?,?,?,?);",
+        [
+            (1, "2026-11-21 16:09:00", "Prueba A", 50000, "ABIERTA"),
+            (2, "2026-11-21 16:11:00", "Prueba B", 2500, "ABIERTA"),
+        ],
+    )
+    cursor.executemany(
+        "INSERT INTO ORDEN_DETALLADO (DetalleID,OrdenID,PlatilloID,DetallePadreID,Cantidad,PrecioBaseHistorico) VALUES(?,?,?,?,?,?);",
+        [
+            (1, 1, 1, None, 1, 2500),
+            (2, 1, 2, 1, 1, 1500),
+            (3, 2, 2, None, 3, 1500),
+        ],
+    )
+    cursor.executemany(
+        "INSERT INTO ORDEN_DETALLE_MODIFICADOR (DetalleModificadorID, DetalleID, ModificadorID, Cantidad, PrecioExtraHistorico)"
+        "VALUES(?,?,?,?,?);",
+        [(1, 1, 1, 1, 800), (2, 2, 2, 1, 0), (3, 3, 1, 1, 800)],
+    )
+
+    return {"orden_a": 1, "orden_b": 2}
+
 
 def test_actualizar_orden_lanza_error_si_no_existe(db_conexion, comanda_valida):
     cursor = db_conexion.cursor()
     orden_inexistente = 999999
     with pytest.raises(ErrorIdNoEncontrado) as excinfo:
-        actualizar_orden(cursor,orden_inexistente, comanda_valida)
+        actualizar_orden(cursor, orden_inexistente, comanda_valida)
 
     errores = excinfo.value
     assert errores.tipo_articulo == "Orden"
     assert errores.campo == orden_inexistente
 
+
 def test_actualizar_orden_lanza_error_si_no_esta_abierta(db_conexion, comanda_valida):
     cursor = db_conexion.cursor()
     cursor.execute(
         "INSERT INTO ORDEN (FechaHora,NombreCliente, Estado, Total) VALUES(?,?,?,?);",
-        ("2026-11-21 10:15:00","Cliente Prueba", "CERRADA", 15000)
+        ("2026-11-21 10:15:00", "Cliente Prueba", "CERRADA", 15000),
     )
     orden_id = cursor.lastrowid
     db_conexion.commit()
 
     with pytest.raises(ErrorEstadoOrdenInvalido) as excinfo:
-        actualizar_orden(cursor,orden_id,comanda_valida)
+        actualizar_orden(cursor, orden_id, comanda_valida)
 
     errores = excinfo.value
     assert errores.orden_id == orden_id
     assert errores.estado_actual == "CERRADA"
     assert "CERRADA" in str(errores)
 
+
 def test_actualizar_orden_estado_abierta(db_conexion, comanda_valida):
     cursor = db_conexion.cursor()
     cursor.execute(
         "INSERT INTO ORDEN (OrdenID,FechaHora, NombreCliente, Estado, Total) VALUES(?,?,?,?,?);",
-        (1,"2026-11-21 10:27:00", "Cliente Prueba", "ABIERTA", 15000)
+        (1, "2026-11-21 10:27:00", "Cliente Prueba", "ABIERTA", 15000),
     )
 
-    assert actualizar_orden(cursor,1,comanda_valida) is True
+    assert actualizar_orden(cursor, 1, comanda_valida) is True
+
+
+def test_eliminar_contenido_orden(db_conexion, dos_ordenes_con_contenido):
+    cursor = db_conexion.cursor()
+    orden_a_id = dos_ordenes_con_contenido["orden_a"]
+    orden_b_id = dos_ordenes_con_contenido["orden_b"]
+
+    eliminar_contenido_orden(cursor, orden_a_id)
+
+    cursor.execute(
+        "SELECT COUNT(*) AS FilasTotales FROM ORDEN_DETALLADO WHERE OrdenID = ?;",
+        (orden_a_id,),
+    )
+    assert cursor.fetchone()["FilasTotales"] == 0
+    cursor.execute(
+        " SELECT COUNT(*) AS OrdenesTotales FROM ORDEN_DETALLE_MODIFICADOR WHERE DetalleID IN (?,?)",
+        (1,2),
+    )
+    assert cursor.fetchone()["OrdenesTotales"] == 0
+    cursor.execute(
+        "SELECT OrdenID FROM ORDEN WHERE OrdenID = ?;",
+        (orden_a_id,)
+    )
+    assert cursor.fetchone()["OrdenID"] == 1
+
+    cursor.execute(
+        "SELECT COUNT(*) AS FilasTotales FROM ORDEN_DETALLADO WHERE OrdenID = ?;",
+        (orden_b_id,),
+    )
+    assert cursor.fetchone()["FilasTotales"] == 1
+    cursor.execute(
+        """
+            SELECT COUNT(*) AS OrdenesTotales
+            FROM ORDEN_DETALLE_MODIFICADOR ODM
+            INNER JOIN ORDEN_DETALLADO OD ON ODM.DetalleID = OD.DetalleID
+            WHERE OD.OrdenID = ?;
+            """,
+        (orden_b_id,),
+    )
+    assert cursor.fetchone()["OrdenesTotales"] == 1
