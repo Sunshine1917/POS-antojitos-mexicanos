@@ -1,5 +1,6 @@
-from schemas.orden import Orden
+from schemas.orden import Orden, Pedido
 from errores import ErrorEstadoOrdenInvalido, ErrorIdNoEncontrado
+from servicios.arbol_orden import search_platillo, search_modificador
 
 def eliminar_contenido_orden(cursor, orden_id: int):
     cursor.execute(
@@ -11,6 +12,49 @@ def eliminar_contenido_orden(cursor, orden_id: int):
         "DELETE FROM ORDEN_DETALLADO WHERE OrdenID = ?;",
         (orden_id,)
     )
+
+def guardar_contenido_orden(cursor,orden_id:int, platillos: list[Pedido]) -> int:
+    """
+    - Recibe: el cursor, el id de una orden que ya existe y la lista con platillos (Pedido) que guardar.
+    - Hace: por cada línea busca el precio actual del producto y lo guarda como precio histórico,
+    guarda sus extras y después hace lo mismo con las sub-líneas que contiene.
+    - Devuelve: el total de esas líneas, en centavos.
+    - No hace commit: lo hace quien la llama.
+    """
+    precio_total = 0
+    def desglose_orden(platillo:Pedido, padre_id: int | None, cantidad_real: int):
+              nonlocal precio_total
+              cantidad =platillo.Cantidad * cantidad_real
+              precio_base = search_platillo(cursor, platillo.Platillo)
+              precio_total = (precio_base * cantidad) + precio_total
+
+              insert_orden_detallado = '''
+                    INSERT INTO ORDEN_DETALLADO (OrdenID,PlatilloID,DetallePadreID,Cantidad, PrecioBaseHistorico, Notas) 
+                    VALUES (?,?,?,?,?,?);
+                    '''
+              cursor.execute(insert_orden_detallado, 
+                             (orden_id, platillo.Platillo, padre_id, platillo.Cantidad, precio_base, platillo.Notas))
+              
+              detalle_id = cursor.lastrowid
+
+              for modificador_id in platillo.Modificador:
+                   precio_modificacion = search_modificador(cursor, modificador_id)
+                   precio_total = (precio_modificacion * cantidad) + precio_total
+
+                   insert_orden_detalle_modificador = '''
+                    INSERT INTO ORDEN_DETALLE_MODIFICADOR (DetalleID,ModificadorID,Cantidad,PrecioExtraHistorico)
+                    VALUES (?,?,?,?);
+                    '''
+                   cursor.execute(insert_orden_detalle_modificador, (detalle_id, modificador_id, 1, precio_modificacion))
+
+              for sub_platillos in platillo.Contiene:
+                   desglose_orden(sub_platillos,padre_id = detalle_id, cantidad_real = cantidad )
+        
+    for platillo in platillos:
+        desglose_orden(platillo, padre_id=None, cantidad_real = 1)
+
+    return precio_total
+
 
 def actualizar_orden(cursor,orden_id: int,comanda: Orden):
     cursor.execute(

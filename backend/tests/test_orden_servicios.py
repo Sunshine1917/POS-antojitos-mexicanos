@@ -1,5 +1,5 @@
 import pytest
-from servicios.orden_servicios import actualizar_orden, eliminar_contenido_orden
+from servicios.orden_servicios import actualizar_orden, eliminar_contenido_orden, guardar_contenido_orden
 from schemas.orden import Orden, Pedido
 from errores import ErrorIdNoEncontrado, ErrorEstadoOrdenInvalido
 
@@ -135,3 +135,32 @@ def test_eliminar_contenido_orden(db_conexion, dos_ordenes_con_contenido):
         (orden_b_id,),
     )
     assert cursor.fetchone()["OrdenesTotales"] == 1
+
+def test_guardar_contenido_orden_devuelve_total_a_guardar(db_conexion, dos_ordenes_con_contenido):
+    cursor = db_conexion.cursor()
+    cursor.execute(
+        "INSERT INTO ORDEN (OrdenID, FechaHora, NombreCliente, Total, Estado) VALUES(?,?,?,?,?);",
+        (3,"2026-11-23 15:52:00","Cliente Vacio", 0, "ABIERTA")
+    )
+
+    platillos = [
+        Pedido(
+            Platillo= 1,
+            Cantidad= 2,
+            Modificador= [1],
+            Contiene = [
+                Pedido(
+                    Platillo = 2,
+                    Cantidad = 3,
+                    Modificador = [2],
+                )
+            ]
+        )
+    ]
+
+    total = guardar_contenido_orden(cursor,3,platillos)
+
+    assert total == (((1500+0) * 3) + 2500 + 800) * 2
+    cursor.execute("SELECT COUNT(*) AS FilasTotales FROM ORDEN_DETALLADO WHERE OrdenID = ?",
+                   (3,))
+    assert cursor.fetchone()["FilasTotales"] == 2
