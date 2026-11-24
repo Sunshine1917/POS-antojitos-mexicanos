@@ -161,6 +161,47 @@ def test_guardar_contenido_orden_devuelve_total_a_guardar(db_conexion, dos_orden
     total = guardar_contenido_orden(cursor,3,platillos)
 
     assert total == (((1500+0) * 3) + 2500 + 800) * 2
-    cursor.execute("SELECT COUNT(*) AS FilasTotales FROM ORDEN_DETALLADO WHERE OrdenID = ?",
-                   (3,))
-    assert cursor.fetchone()["FilasTotales"] == 2
+    cursor.execute(
+        """
+        SELECT DetalleID, PlatilloID, DetallePadreID, Cantidad, PrecioBaseHistorico
+        FROM ORDEN_DETALLADO WHERE OrdenID = ?
+        ORDER BY DetalleID ASC;
+        """,
+        (3,)
+     )
+    detalles = cursor.fetchall()
+    assert len(detalles) == 2
+
+    raiz, hijo = detalles[0], detalles[1]
+    assert raiz["PlatilloID"] == 1
+    assert raiz["DetallePadreID"] is None
+    assert raiz["Cantidad"] == 2
+    assert raiz["PrecioBaseHistorico"] == 2500
+
+    assert hijo["PlatilloID"] == 2
+    assert hijo["DetallePadreID"] == raiz["DetalleID"]
+    assert hijo["Cantidad"] == 3
+    assert hijo["PrecioBaseHistorico"] == 1500
+
+    cursor.execute(
+        """
+        SELECT ODM.DetalleID, ODM.ModificadorID, ODM.Cantidad, ODM.PrecioExtraHistorico
+        FROM ORDEN_DETALLE_MODIFICADOR ODM
+        INNER JOIN ORDEN_DETALLADO OD ON ODM.DetalleID = OD.DetalleID
+        WHERE OD.OrdenID = ?
+        ORDER BY ODM.DetalleModificadorID ASC;
+        """,
+        (3,)
+    )
+    modificadores = cursor.fetchall()
+    assert len(modificadores) == 2
+
+    assert modificadores[0]["DetalleID"] == raiz["DetalleID"]
+    assert modificadores[0]["ModificadorID"] == 1
+    assert modificadores[0]["Cantidad"] == 1
+    assert modificadores[0]["PrecioExtraHistorico"] == 800
+
+    assert modificadores[1]["DetalleID"] == hijo["DetalleID"]
+    assert modificadores[1]["ModificadorID"] == 2
+    assert modificadores[1]["Cantidad"] == 1
+    assert modificadores[1]["PrecioExtraHistorico"] == 0
