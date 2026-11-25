@@ -17,3 +17,8 @@ class ErrorEstadoOrdenInvalido(Exception):
           self.estado_actual = estado_actual
           self.mensaje = mensaje
           super().__init__(f"{mensaje}. OrdenID: {orden_id}, estado actual: '{estado_actual}'")
+class ErrorTotalOrdenInvalida(Exception):
+     def __init__(self,total: int, mensaje: str = "La orden debe tener un total mayor a cero"):
+          self.total = total
+          self.mensaje = mensaje
+          super().__init__(f"{mensaje}. Total calculado{total}")

@@ -1,5 +1,5 @@
 from schemas.orden import Orden, Pedido
-from errores import ErrorEstadoOrdenInvalido, ErrorIdNoEncontrado
+from errores import ErrorEstadoOrdenInvalido, ErrorIdNoEncontrado, ErrorTotalOrdenInvalida
 from servicios.arbol_orden import search_platillo, search_modificador
 
 def eliminar_contenido_orden(cursor, orden_id: int):
@@ -67,4 +67,14 @@ def actualizar_orden(cursor,orden_id: int,comanda: Orden):
     if row["Estado"] != "ABIERTA":
         raise ErrorEstadoOrdenInvalido(orden_id, row["Estado"])
 
-    return True
+    eliminar_contenido_orden(cursor, orden_id)
+    total = guardar_contenido_orden(cursor,orden_id, comanda.Platillos)
+    if (total <= 0):
+         raise ErrorTotalOrdenInvalida(total)
+
+    cursor.execute(
+         "UPDATE ORDEN SET NombreCliente = ?, Total = ? WHERE OrdenID = ?",
+         (comanda.NombreCliente, total, orden_id)
+    )
+
+    return total
