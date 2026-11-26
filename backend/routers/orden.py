@@ -1,4 +1,5 @@
-from errores import ErrorIdNoEncontrado, ErrorPadreInexistente
+from errores import (ErrorIdNoEncontrado, ErrorPadreInexistente, 
+                     ErrorEstadoOrdenInvalido, ErrorTotalOrdenInvalida,)
 from schemas.orden import (
     Orden,
     Pedido,
@@ -13,7 +14,7 @@ from servicios.arbol_orden import (
     ensamblaje_segunda_pasada,
     calcular_precio_nodo,
 )
-from servicios.orden_servicios import guardar_contenido_orden
+from servicios.orden_servicios import guardar_contenido_orden, actualizar_orden
 from fastapi import APIRouter, HTTPException, Depends
 from typing import Annotated
 from db import get_db
@@ -135,3 +136,34 @@ def generar_ticket(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_
     except Exception as e:
         print(f"Ocurrio un error imprevisto: {e}")
         raise HTTPException(status_code=500, detail="Error interno del servidor")
+
+@router.put("/{orden_id}", response_model= OrdenRespuesta, status_code=200)
+def editar_pedido(orden_id: int, comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_db)],):
+    exito = False
+    try:
+        precio_total = actualizar_orden(cursor, orden_id, comanda)
+        cursor.connection.commit()
+        exito = True
+        return{
+            "Message": "Orden actualizada exitosamente",
+            "OrdenID": orden_id,
+            "Total": precio_total,
+        }
+    except ErrorIdNoEncontrado as e:        
+        if e.tipo_articulo == "Orden":
+            raise HTTPException(status_code=404, detail=e.mensaje)
+        raise HTTPException(status_code=422, detail=str(e))
+    except ErrorEstadoOrdenInvalido as e:
+        raise HTTPException(status_code=409, detail=e.mensaje)
+    except ErrorTotalOrdenInvalida as e:
+        raise HTTPException(status_code=422, detail=e.mensaje)
+    except HTTPException as e:
+        raise e
+    except sqlite3.Error as e:
+        raise HTTPException(status_code=500, detail=f"Error en la base de datos{e}")
+    except Exception as e:
+        print(f"Ocurrio un error imprevisto: {e}")
+        raise HTTPException(status_code=500, detail="Error interno del servidor")
+    finally:
+        if not exito:
+            cursor.connection.rollback()

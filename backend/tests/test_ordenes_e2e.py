@@ -91,3 +91,61 @@ def test_crear_y_leer_ticket(cliente_e2e):
     assert datos_ticket["OrdenID"] == id_orden
     assert datos_ticket["Total"] == datos_post["Total"]
     assert datos_ticket["Platillos"][0]["PrecioTotalPlatillo"] == "156.00"
+
+def test_flujo_e2e_crear_editar_y_consultar_ticket(cliente_e2e):
+    contenido_inicial = {
+        "NombreCliente": "Cliente Original",
+        "Platillos": [
+            {
+                "Platillo": 2,
+                "Cantidad": 2,
+                "Modificador": [2],
+            }
+        ],
+    }
+    respuesta_post = cliente_e2e.post("/ordenes", json = contenido_inicial)
+    assert respuesta_post.status_code == 201
+    datos_post = respuesta_post.json()
+    orden_id = datos_post["OrdenID"]
+    assert datos_post["Total"] == "66.00"
+
+    respuesta_ticket_inicial = cliente_e2e.get(f"/ordenes/{orden_id}/ticket")
+    assert respuesta_ticket_inicial.status_code == 200
+    fecha_original = respuesta_ticket_inicial.json()["FechaPeticion"]
+
+    contenido_actualizado = {
+        "NombreCliente": "Cliente Actualizado",
+        "Platillos":[
+            {
+                "Platillo": 1,
+                "Cantidad": 2,
+                "Modificador": [1],
+                "Contiene": [
+                    {
+                        "Platillo": 2,
+                        "Cantidad": 1,
+                        "Modificador": [2],
+                    }
+                ],
+            }
+        ],
+    }
+    respuesta_put = cliente_e2e.put(f"/ordenes/{orden_id}", json=contenido_actualizado)
+    assert respuesta_put.status_code == 200
+    datos_put = respuesta_put.json()
+    assert datos_put["OrdenID"] == orden_id
+    assert datos_put["Message"] == "Orden actualizada exitosamente"
+
+    respuesta_ticket = cliente_e2e.get(f"/ordenes/{orden_id}/ticket")
+    assert respuesta_ticket.status_code == 200
+    ticket = respuesta_ticket.json()
+    assert ticket["OrdenID"] == orden_id
+    assert ticket["NombreCliente"] == "Cliente Actualizado"
+    assert ticket["FechaPeticion"] == fecha_original
+    assert ticket["Total"] == "82.00"
+    assert len(ticket["Platillos"]) == 1
+    assert ticket["Platillos"][0]["NombrePlatillo"] == "Chalupa Prueba"
+    assert ticket["Platillos"][0]["Cantidad"] == 2
+    assert ticket["Platillos"][0]["PrecioTotalPlatillo"] == "82.00"
+    assert len(ticket["Platillos"][0]["Contiene"]) == 1
+    assert ticket["Platillos"][0]["Contiene"][0]["NombrePlatillo"] == "Torta de chalupa Prueba"
