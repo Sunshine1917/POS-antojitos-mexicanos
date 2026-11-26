@@ -149,3 +149,53 @@ def test_flujo_e2e_crear_editar_y_consultar_ticket(cliente_e2e):
     assert ticket["Platillos"][0]["PrecioTotalPlatillo"] == "82.00"
     assert len(ticket["Platillos"][0]["Contiene"]) == 1
     assert ticket["Platillos"][0]["Contiene"][0]["NombrePlatillo"] == "Torta de chalupa Prueba"
+
+def test_put_rechaza_edicion_de_orden_no_abierta_y_conserva_datos(cliente_e2e, db_e2e):
+    contenido_inicial = {
+        "NombreCliente": "Cliente Cerrado",
+        "Platillos": [
+            {
+                "Platillo":2,
+                "Cantidad":2,
+                "Modificador": [2],
+            }
+        ],
+    }
+    respuesta_post = cliente_e2e.post("/ordenes/", json=contenido_inicial)
+    assert respuesta_post.status_code == 201
+    orden_id = respuesta_post.json()["OrdenID"]
+    total_inicial = respuesta_post.json()["Total"]
+
+    db_e2e.execute(
+        "UPDATE ORDEN SET Estado=? WHERE OrdenID = ?;",
+        ("CERRADA",orden_id),
+    )
+    db_e2e.commit()
+
+    intento_edicion = {
+        "NombreCliente": "Intento Modificacion",
+        "Platillos": [
+            {
+                "Platillo":1,
+                "Cantidad":1,
+                "Modificador": [1],
+            }
+        ],
+    }
+    respuesta_put = cliente_e2e.put(f"/ordenes/{orden_id}", json=intento_edicion)
+    assert respuesta_put.status_code == 409
+
+    fila_orden = db_e2e.execute(
+        "SELECT NombreCliente, Total, Estado FROM ORDEN WHERE OrdenID = ?;",
+        (orden_id,),
+    ).fetchone()
+    assert fila_orden["NombreCliente"] == "Cliente Cerrado"
+    assert fila_orden["Estado"] == "CERRADA"
+
+    respuesta_ticket = cliente_e2e.get(f"/ordenes/{orden_id}/ticket")
+    assert respuesta_ticket.status_code == 200
+    ticket = respuesta_ticket.json()
+    assert ticket["NombreCliente"] == "Cliente Cerrado"
+    assert ticket["Total"] == total_inicial
+    assert len(ticket["Platillos"]) == 1
+    assert ticket["Platillos"][0]["Cantidad"] == 2
