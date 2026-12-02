@@ -243,3 +243,59 @@ def test_get_ordenes_devuelve_solo_abiertas_en_orden_fifo_y_total_como_texto(
     assert all(isinstance(orden["Total"], str) for orden in datos)
 
     assert all("Estado" not in orden for orden in datos)
+
+def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
+    contenido_orden = {
+        "NombreCliente": "Cliente Comanda",
+        "Platillos": [
+            {
+                "Platillo": 2,
+                "Cantidad": 1,
+                "Modificador": [3],
+                "Notas": "Bien dorada",
+                "Contiene": [
+                    {
+                        "Platillo": 3,
+                        "Cantidad": 2,
+                        "Modificador": [1,2],
+                        "Notas": "Sin salsa",
+                        "Contiene": [],
+                    }
+                ],
+            }
+        ],
+    }
+
+    respuesta_post = cliente_e2e.post("/ordenes", json= contenido_orden)
+    assert respuesta_post.status_code == 201
+    orden_id = respuesta_post.json()["OrdenID"]
+
+    respuesta_comanda = cliente_e2e.get(f"/ordenes/{orden_id}/comanda")
+    assert respuesta_comanda.status_code == 200
+    comanda = respuesta_comanda.json()
+
+    assert comanda["OrdenID"] == orden_id
+    assert comanda["NombreCliente"] == "Cliente Comanda"
+    assert "FechaPeticion" in comanda
+    assert "Total" not in comanda
+
+    assert len(comanda["Platillos"]) == 1
+    raiz = comanda["Platillos"][0]
+    assert raiz["NombrePlatillo"] == "Torta de chalupa Prueba"
+    assert raiz["Cantidad"] == 1
+    assert raiz["Notas"] == "Bien dorada"
+    assert raiz["Modificadores"] == [
+        {"NombreModificador": "Sin cebolla", "Cantidad":1}
+    ]
+    assert "PrecioTotalPlatillo" not in raiz
+
+    assert len(raiz["Contiene"]) == 1
+    hijo = raiz["Contiene"][0]
+    assert hijo["NombrePlatillo"] == "Taco dorado Prueba"
+    assert hijo["Cantidad"] == 2
+    assert hijo["Notas"] == "Sin salsa"
+    assert hijo["Modificadores"] == [
+        {"NombreModificador": "Sabor: Queso Prueba", "Cantidad": 1},
+        {"NombreModificador": "Extra: Pollo", "Cantidad": 1},
+    ]
+    assert hijo["Contiene"] == []
