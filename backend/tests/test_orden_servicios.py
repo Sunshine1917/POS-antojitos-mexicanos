@@ -4,6 +4,7 @@ from servicios.orden_servicios import (
     eliminar_contenido_orden,
     guardar_contenido_orden,
     listar_ordenes_abiertas,
+    cobrar_orden,
 )
 from schemas.orden import Orden, Pedido
 from errores import (
@@ -359,9 +360,81 @@ def test_listar_ordenes_abiertas_filtradas_por_estado_y_ordena_por_antiguedad(
         "Cliente Intermedio",
         "Cliente Mas Reciente",
     ]
-    assert [orden["Total"] for orden in ordenes ] == [3000, 6200, 4500]
-    assert [orden["FechaHora"] for orden in ordenes ] == [
+    assert [orden["Total"] for orden in ordenes] == [3000, 6200, 4500]
+    assert [orden["FechaHora"] for orden in ordenes] == [
         "2026-12-02 09:15:00",
         "2026-12-02 09:45:00",
         "2026-12-02 10:30:00",
-        ]
+    ]
+
+
+def test_cobrar_orden_cambia_estado_a_pagada_y_conserva_total_y_detalles(
+    db_conexion, dos_ordenes_con_contenido
+):
+    cursor = db_conexion.cursor()
+    orden_id = 1
+
+    orden_antes_cobro = cursor.execute(
+        "SELECT OrdenID, FechaHora, NombreCliente, Total, Estado FROM ORDEN WHERE OrdenID = ?;",
+        (orden_id,),
+    ).fetchone()
+    assert orden_antes_cobro["Estado"] == "ABIERTA"
+
+    detalles_antes_cobro = cursor.execute(
+        """
+        SELECT DetalleID, OrdenID, PlatilloID, DetallePadreID, Cantidad, PrecioBaseHistorico, Notas
+        FROM ORDEN_DETALLADO
+        WHERE OrdenID = ?
+        ORDER BY DetalleID ASC;
+        """,
+        (orden_id,),
+    ).fetchall()
+
+    modificadores_antes_cobro = cursor.execute(
+        """
+        SELECT ODM.DetalleModificadorID, ODM.DetalleID, ODM.ModificadorID, ODM.Cantidad, ODM.PrecioExtraHistorico
+        FROM ORDEN_DETALLE_MODIFICADOR ODM
+        INNER JOIN ORDEN_DETALLADO OD ON ODM.DetalleID = OD.DetalleID
+        WHERE OD.OrdenID = ?
+        ORDER BY ODM.DetalleModificadorID ASC;
+        """,
+        (orden_id,),
+    ).fetchall()
+
+    total_cobrado = cobrar_orden(cursor, orden_id)
+
+    assert total_cobrado == orden_antes_cobro["Total"]
+
+    orden_despues_cobro = cursor.execute(
+        "SELECT OrdenID, FechaHora, NombreCliente, Total, Estado FROM ORDEN WHERE OrdenID = ?;",
+        (orden_id,),
+    ).fetchone()
+
+    assert orden_despues_cobro["Estado"] == "PAGADA"
+    assert orden_despues_cobro["Total"] == orden_antes_cobro["Total"]
+    assert orden_despues_cobro["FechaHora"] == orden_antes_cobro["FechaHora"]
+    assert orden_despues_cobro["NombreCliente"] == orden_antes_cobro["NombreCliente"]
+
+    detalles_despues_cobro = cursor.execute(
+        """
+        SELECT DetalleID, OrdenID, PlatilloID, DetallePadreID, Cantidad, PrecioBaseHistorico, Notas
+        FROM ORDEN_DETALLADO
+        WHERE OrdenID = ?
+        ORDER BY DetalleID ASC;
+        """,
+        (orden_id,),
+    ).fetchall()
+    assert detalles_despues_cobro == detalles_antes_cobro
+
+    modificadores_despues_cobro = cursor.execute(
+        """
+        SELECT ODM.DetalleModificadorID, ODM.DetalleID, ODM.ModificadorID, ODM.Cantidad, ODM.PrecioExtraHistorico
+        FROM ORDEN_DETALLE_MODIFICADOR ODM
+        INNER JOIN ORDEN_DETALLADO OD ON ODM.DetalleID = OD.DetalleID
+        WHERE OD.OrdenID = ?
+        ORDER BY ODM.DetalleModificadorID ASC;
+        """,
+        (orden_id,),
+    ).fetchall()
+    assert modificadores_despues_cobro == modificadores_antes_cobro
+

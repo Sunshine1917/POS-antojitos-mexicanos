@@ -107,3 +107,22 @@ def listar_ordenes_abiertas(cursor):
     resultado = cursor.fetchall()
 
     return resultado
+
+def cobrar_orden(cursor, orden_id: int):
+    cursor.execute(
+        "SELECT Estado, Total FROM ORDEN WHERE OrdenID = ?;",
+        (orden_id,),
+    )
+    row = cursor.fetchone()
+
+    if row is None:
+        raise ErrorIdNoEncontrado("Orden", orden_id, "La orden solicitada no existe")
+
+    if row["Estado"] != "ABIERTA":
+        raise ErrorEstadoOrdenInvalido(orden_id, row["Estado"])
+
+    cursor.execute(
+        "UPDATE ORDEN SET Estado = ? WHERE OrdenID = ?;",
+        ("PAGADA",orden_id),
+    )
+    return row["Total"]
