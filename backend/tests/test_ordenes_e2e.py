@@ -351,3 +351,36 @@ def test_flujo_e2e_crear_y_cobrar_orden_conserva_total_y_marca_pagada(cliente_e2
     respuesta_ticket = cliente_e2e.get(f"/ordenes/{orden_id}/ticket")
     assert respuesta_ticket.status_code == 200
     assert respuesta_ticket.json()["Total"] == total_esperado
+
+def test_post_cobrar_rechaza_orden_cerrada_con_409_y_conserva_estado(cliente_e2e,db_e2e):
+    contenido_orden = {
+        "NombreCliente": "Cliente Orden Cerrada",
+        "Platillos": [
+            {
+                "Platillo": 2,
+                "Cantidad": 2,
+                "Modificador": [2],
+            }
+        ],
+    }
+
+    respuesta_post = cliente_e2e.post("/ordenes",json=contenido_orden)
+    assert respuesta_post.status_code == 201
+    orden_id = respuesta_post.json()["OrdenID"]
+
+    db_e2e.execute(
+        "UPDATE ORDEN SET Estado = ? WHERE OrdenID = ?;",
+        ("CERRADA", orden_id),
+    )
+    db_e2e.commit()
+
+    respuesta_cobro = cliente_e2e.post(f"/ordenes/{orden_id}/cobrar")
+    assert respuesta_cobro.status_code == 409
+    detalle = respuesta_cobro.json()["detail"]
+    assert "no puede modificarse" in detalle.lower()
+
+    fila_orden = db_e2e.execute(
+        "SELECT Estado FROM ORDEN WHERE OrdenID = ?;",
+        (orden_id,)
+    ).fetchone()
+    assert fila_orden["Estado"] == "CERRADA"
