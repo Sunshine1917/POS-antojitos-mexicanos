@@ -16,21 +16,23 @@ def db_e2e(tmp_path):
     conexion.execute("PRAGMA foreign_keys = ON;")
 
     platillos = [
-        (1,"Chalupa Prueba", 800, 1),
-        (2,"Torta de chalupa Prueba", 2500, 1),
-        (3,"Taco dorado Prueba", 1500, 1),
+        (1, "Chalupa Prueba", 800, 1),
+        (2, "Torta de chalupa Prueba", 2500, 1),
+        (3, "Taco dorado Prueba", 1500, 1),
     ]
 
     modificador = [
-        (1,"Sabor: Queso Prueba", 0),
-        (2,"Extra: Pollo", 800),
-        (3,"Sin cebolla", 0),
+        (1, "Sabor: Queso Prueba", 0),
+        (2, "Extra: Pollo", 800),
+        (3, "Sin cebolla", 0),
     ]
     conexion.executemany(
-        "INSERT INTO PLATILLO (PlatilloID,Name,PrecioActual, Activo) VALUES (?,?,?,?);", (platillos)
+        "INSERT INTO PLATILLO (PlatilloID,Name,PrecioActual, Activo) VALUES (?,?,?,?);",
+        (platillos),
     )
     conexion.executemany(
-        "INSERT INTO MODIFICADOR (ModificadorID,Name,PrecioExtra) VALUES (?,?,?);", (modificador)
+        "INSERT INTO MODIFICADOR (ModificadorID,Name,PrecioExtra) VALUES (?,?,?);",
+        (modificador),
     )
 
     conexion.commit()
@@ -55,7 +57,7 @@ def cliente_e2e(db_e2e):
         yield client
     finally:
         client.close()
-        app.dependency_overrides.pop(get_db,None)
+        app.dependency_overrides.pop(get_db, None)
 
 
 def test_crear_y_leer_ticket(cliente_e2e):
@@ -92,6 +94,7 @@ def test_crear_y_leer_ticket(cliente_e2e):
     assert datos_ticket["Total"] == datos_post["Total"]
     assert datos_ticket["Platillos"][0]["PrecioTotalPlatillo"] == "156.00"
 
+
 def test_flujo_e2e_crear_editar_y_consultar_ticket(cliente_e2e):
     contenido_inicial = {
         "NombreCliente": "Cliente Original",
@@ -103,7 +106,7 @@ def test_flujo_e2e_crear_editar_y_consultar_ticket(cliente_e2e):
             }
         ],
     }
-    respuesta_post = cliente_e2e.post("/ordenes", json = contenido_inicial)
+    respuesta_post = cliente_e2e.post("/ordenes", json=contenido_inicial)
     assert respuesta_post.status_code == 201
     datos_post = respuesta_post.json()
     orden_id = datos_post["OrdenID"]
@@ -115,7 +118,7 @@ def test_flujo_e2e_crear_editar_y_consultar_ticket(cliente_e2e):
 
     contenido_actualizado = {
         "NombreCliente": "Cliente Actualizado",
-        "Platillos":[
+        "Platillos": [
             {
                 "Platillo": 1,
                 "Cantidad": 2,
@@ -148,15 +151,19 @@ def test_flujo_e2e_crear_editar_y_consultar_ticket(cliente_e2e):
     assert ticket["Platillos"][0]["Cantidad"] == 2
     assert ticket["Platillos"][0]["PrecioTotalPlatillo"] == "82.00"
     assert len(ticket["Platillos"][0]["Contiene"]) == 1
-    assert ticket["Platillos"][0]["Contiene"][0]["NombrePlatillo"] == "Torta de chalupa Prueba"
+    assert (
+        ticket["Platillos"][0]["Contiene"][0]["NombrePlatillo"]
+        == "Torta de chalupa Prueba"
+    )
+
 
 def test_put_rechaza_edicion_de_orden_no_abierta_y_conserva_datos(cliente_e2e, db_e2e):
     contenido_inicial = {
         "NombreCliente": "Cliente Cerrado",
         "Platillos": [
             {
-                "Platillo":2,
-                "Cantidad":2,
+                "Platillo": 2,
+                "Cantidad": 2,
                 "Modificador": [2],
             }
         ],
@@ -168,7 +175,7 @@ def test_put_rechaza_edicion_de_orden_no_abierta_y_conserva_datos(cliente_e2e, d
 
     db_e2e.execute(
         "UPDATE ORDEN SET Estado=? WHERE OrdenID = ?;",
-        ("CERRADA",orden_id),
+        ("CERRADA", orden_id),
     )
     db_e2e.commit()
 
@@ -176,8 +183,8 @@ def test_put_rechaza_edicion_de_orden_no_abierta_y_conserva_datos(cliente_e2e, d
         "NombreCliente": "Intento Modificacion",
         "Platillos": [
             {
-                "Platillo":1,
-                "Cantidad":1,
+                "Platillo": 1,
+                "Cantidad": 1,
                 "Modificador": [1],
             }
         ],
@@ -199,3 +206,40 @@ def test_put_rechaza_edicion_de_orden_no_abierta_y_conserva_datos(cliente_e2e, d
     assert ticket["Total"] == total_inicial
     assert len(ticket["Platillos"]) == 1
     assert ticket["Platillos"][0]["Cantidad"] == 2
+
+
+def test_get_ordenes_devuelve_solo_abiertas_en_orden_fifo_y_total_como_texto(
+    cliente_e2e, db_e2e
+):
+    db_e2e.executemany(
+        """
+        INSERT INTO ORDEN (OrdenID, FechaHora, NombreCliente, Total, Estado)
+        VALUES (?,?,?,?,?);
+        """,
+        
+            [
+                (101, "2026-12-02 11:00:00", "Cliente Mas Reciente", 12550, "ABIERTA"),
+                (102, "2026-12-02 09:00:00", "Cliente Pagado", 8000, "PAGADA"),
+                (103, "2026-12-02 09:30:00", "Cliente Mas Antiguo", 4500, "ABIERTA"),
+                (104, "2026-12-02 10:15:00", "Cliente Intermedio", 9905, "ABIERTA"),
+                (105, "2026-12-02 08:30:00", "Cliente Cerrado", 3000, "CERRADA"),
+            ],
+    )
+
+    db_e2e.commit()
+
+    respuesta = cliente_e2e.get("/ordenes")
+    assert respuesta.status_code == 200
+    datos = respuesta.json()
+
+    assert[orden["OrdenID"] for orden in datos] == [103, 104, 101]
+    assert[orden["NombreCliente"] for orden in datos] == [
+        "Cliente Mas Antiguo",
+        "Cliente Intermedio",
+        "Cliente Mas Reciente",
+    ]
+
+    assert [orden["Total"] for orden in datos] == ["45.00", "99.05", "125.50"]
+    assert all(isinstance(orden["Total"], str) for orden in datos)
+
+    assert all("Estado" not in orden for orden in datos)

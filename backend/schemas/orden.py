@@ -61,3 +61,10 @@ class TicketRespuesta(BaseModel):
      NombreCliente: str = Field(min_length=1)
      Platillos: list['TicketRaiz'] = Field(min_length=1)
      Total: Dinero = Field(gt= 0)
+
+#Clases para la actualización de ordenes
+class OrdenAbiertaRespuesta(BaseModel):
+     OrdenID: int = Field(gt=0)
+     NombreCliente: str = Field(min_length=1)
+     FechaHora: dt.datetime
+     Total: Dinero

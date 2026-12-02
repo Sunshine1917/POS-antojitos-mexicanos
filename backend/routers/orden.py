@@ -6,6 +6,7 @@ from schemas.orden import (
     OrdenRespuesta,
     ComandaRespuesta,
     TicketRespuesta,
+    OrdenAbiertaRespuesta,
 )
 from servicios.arbol_orden import (
     search_platillo,
@@ -14,7 +15,7 @@ from servicios.arbol_orden import (
     ensamblaje_segunda_pasada,
     calcular_precio_nodo,
 )
-from servicios.orden_servicios import guardar_contenido_orden, actualizar_orden
+from servicios.orden_servicios import guardar_contenido_orden, actualizar_orden, listar_ordenes_abiertas
 from fastapi import APIRouter, HTTPException, Depends
 from typing import Annotated
 from db import get_db
@@ -28,6 +29,8 @@ router = APIRouter(
 
 
 # END POINTS
+
+# ======= POST =======
 @router.post("", response_model=OrdenRespuesta, status_code=201)
 def crear_pedido(comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
     exito = False
@@ -70,6 +73,7 @@ def crear_pedido(comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_d
         if not exito:
             cursor.connection.rollback()
 
+# ======= GET'S=======
 
 @router.get("/{orden_id}/comanda", response_model=ComandaRespuesta, status_code=200)
 def generar_comanda(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
@@ -136,6 +140,12 @@ def generar_ticket(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_
     except Exception as e:
         print(f"Ocurrio un error imprevisto: {e}")
         raise HTTPException(status_code=500, detail="Error interno del servidor")
+
+@router.get("", response_model= list[OrdenAbiertaRespuesta], status_code= 200)
+def devolver_ordenes_abiertas(cursor: Annotated[sqlite3.Cursor, Depends(get_db)],):
+    return listar_ordenes_abiertas(cursor)
+
+    # ======= PUT =======
 
 @router.put("/{orden_id}", response_model= OrdenRespuesta, status_code=200)
 def editar_pedido(orden_id: int, comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_db)],):
