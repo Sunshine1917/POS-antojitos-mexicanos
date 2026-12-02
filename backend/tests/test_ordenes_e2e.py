@@ -315,3 +315,39 @@ def test_get_ticket_con_id_inexistente_responde_404(cliente_e2e):
     assert respuesta.status_code == 404
     detalle = respuesta.json()["detail"]
     assert "no existe" in detalle.lower()
+
+def test_flujo_e2e_crear_y_cobrar_orden_conserva_total_y_marca_pagada(cliente_e2e, db_e2e):
+    contenido_orden = {
+        "NombreCliente": "Cliente Que Paga",
+        "Platillos": [
+            {
+                "Platillo": 2,
+                "Cantidad": 2,
+                "Modificador": [2],
+            }
+        ],
+    }
+
+    respuesta_post = cliente_e2e.post("/ordenes", json=contenido_orden)
+    assert respuesta_post.status_code == 201
+    datos_post = respuesta_post.json()
+    orden_id = datos_post["OrdenID"]
+    total_esperado = datos_post["Total"]
+
+    respuesta_cobro = cliente_e2e.post(f"/ordenes/{orden_id}/cobrar")
+    assert respuesta_cobro.status_code == 200
+    datos_cobro = respuesta_cobro.json()
+    assert datos_cobro["OrdenID"] == orden_id
+    assert datos_cobro["Total"] == total_esperado
+    assert isinstance(datos_cobro["Total"],str)
+    assert "Message" in datos_cobro and len(datos_cobro["Message"]) > 0
+
+    fila_orden = db_e2e.execute(
+        "SELECT Estado FROM ORDEN WHERE OrdenID = ?;",
+        (orden_id,),
+    ).fetchone()
+    assert fila_orden["Estado"] == "PAGADA"
+
+    respuesta_ticket = cliente_e2e.get(f"/ordenes/{orden_id}/ticket")
+    assert respuesta_ticket.status_code == 200
+    assert respuesta_ticket.json()["Total"] == total_esperado

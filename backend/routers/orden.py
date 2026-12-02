@@ -15,7 +15,11 @@ from servicios.arbol_orden import (
     ensamblaje_segunda_pasada,
     calcular_precio_nodo,
 )
-from servicios.orden_servicios import guardar_contenido_orden, actualizar_orden, listar_ordenes_abiertas
+from servicios.orden_servicios import (
+    guardar_contenido_orden,
+    actualizar_orden,
+    listar_ordenes_abiertas,
+    cobrar_orden)
 from fastapi import APIRouter, HTTPException, Depends
 from typing import Annotated
 from db import get_db
@@ -66,6 +70,36 @@ def crear_pedido(comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_d
         raise e
     except sqlite3.Error as e:
         raise HTTPException(status_code=500, detail=f"Error en la base de datos: {e}")
+    except Exception as e:
+        print(f"Ocurrio un error imprevisto: {e}")
+        raise HTTPException(status_code=500, detail="Error interno del servidor")
+    finally:
+        if not exito:
+            cursor.connection.rollback()
+
+@router.post("/{orden_id}/cobrar", response_model= OrdenRespuesta, status_code= 200)
+def cobrar_pedido(
+    orden_id: int,
+    cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+):
+    exito = False
+    try:
+        precio_total = cobrar_orden(cursor,orden_id)
+        cursor.connection.commit()
+        exito = True
+        return{
+            "Message": "Orden cobrada exitosamente",
+            "OrdenID": orden_id,
+            "Total": precio_total,
+        }
+    except ErrorIdNoEncontrado as e:
+        raise HTTPException(status_code=404, detail=e.mensaje)
+    except ErrorEstadoOrdenInvalido as e:
+        raise HTTPException(status_code=409, detail=e.mensaje)
+    except HTTPException as e:
+        raise e
+    except sqlite3.Error as e:
+        raise HTTPException(status_code= 500, detail= f"Error en la base de datos: {e}")
     except Exception as e:
         print(f"Ocurrio un error imprevisto: {e}")
         raise HTTPException(status_code=500, detail="Error interno del servidor")
