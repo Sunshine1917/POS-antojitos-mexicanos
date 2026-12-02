@@ -307,3 +307,11 @@ def test_get_comanda_con_id_inexistente_responde_404(cliente_e2e):
     assert respuesta.status_code == 404
     detalle = respuesta.json()["detail"]
     assert "no existe" in detalle.lower()
+
+def test_get_ticket_con_id_inexistente_responde_404(cliente_e2e):
+    id_inexistente = 99999
+    respuesta = cliente_e2e.get(f"/ordenes/{id_inexistente}/ticket")
+
+    assert respuesta.status_code == 404
+    detalle = respuesta.json()["detail"]
+    assert "no existe" in detalle.lower()
