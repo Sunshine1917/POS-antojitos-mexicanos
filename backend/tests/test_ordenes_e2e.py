@@ -299,3 +299,11 @@ def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
         {"NombreModificador": "Extra: Pollo", "Cantidad": 1},
     ]
     assert hijo["Contiene"] == []
+
+def test_get_comanda_con_id_inexistente_responde_404(cliente_e2e):
+    id_inexistente = 99999
+    respuesta = cliente_e2e.get(f"/ordenes/{id_inexistente}/comanda")
+
+    assert respuesta.status_code == 404
+    detalle = respuesta.json()["detail"]
+    assert "no existe" in detalle.lower()
