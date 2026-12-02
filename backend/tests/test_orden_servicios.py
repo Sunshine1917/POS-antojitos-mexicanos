@@ -3,9 +3,14 @@ from servicios.orden_servicios import (
     actualizar_orden,
     eliminar_contenido_orden,
     guardar_contenido_orden,
+    listar_ordenes_abiertas,
 )
 from schemas.orden import Orden, Pedido
-from errores import ErrorIdNoEncontrado, ErrorEstadoOrdenInvalido, ErrorTotalOrdenInvalida
+from errores import (
+    ErrorIdNoEncontrado,
+    ErrorEstadoOrdenInvalido,
+    ErrorTotalOrdenInvalida,
+)
 
 
 @pytest.fixture
@@ -287,7 +292,6 @@ def test_actualizar_orden_remplaza_contenido_anterior_actualiza_cliente_total_co
     assert modificadores[1]["PrecioExtraHistorico"] == 0
 
 
-
 def test_actualizar_orden_rechaza_total_cero_y_permite_rollback(
     db_conexion, dos_ordenes_con_contenido
 ):
@@ -312,22 +316,52 @@ def test_actualizar_orden_rechaza_total_cero_y_permite_rollback(
     )
 
     with pytest.raises(ErrorTotalOrdenInvalida) as excinfo:
-        actualizar_orden(cursor,1, comanda_cero)
+        actualizar_orden(cursor, 1, comanda_cero)
 
     assert excinfo.value.total == 0
     assert ("La orden debe tener un total mayor a cero") in str(excinfo.value)
     db_conexion.rollback()
 
-    cursor.execute(
-        "SELECT NombreCliente, Total FROM ORDEN WHERE OrdenID = ?;",
-        (1,)
-    )
+    cursor.execute("SELECT NombreCliente, Total FROM ORDEN WHERE OrdenID = ?;", (1,))
     estado_tras_rollback = cursor.fetchone()
     assert estado_tras_rollback["NombreCliente"] == estado_inicial["NombreCliente"]
     assert estado_tras_rollback["Total"] == estado_inicial["Total"]
 
     cursor.execute(
-        "SELECT COUNT(*) AS TotalDetalles FROM ORDEN_DETALLADO WHERE OrdenID = ?;",
-        (1,)
+        "SELECT COUNT(*) AS TotalDetalles FROM ORDEN_DETALLADO WHERE OrdenID = ?;", (1,)
     )
     assert cursor.fetchone()["TotalDetalles"] > 0
+
+
+def test_listar_ordenes_abiertas_filtradas_por_estado_y_ordena_por_antiguedad(
+    db_conexion,
+):
+    cursor = db_conexion.cursor()
+    cursor.executemany(
+        """
+    INSERT INTO ORDEN (OrdenId,FechaHora,NombreCliente, Total, Estado) VALUES(?,?,?,?,?);
+    """,
+        [
+            (10, "2026-12-02 10:30:00", "Cliente Mas Reciente", 4500, "ABIERTA"),
+            (11, "2026-12-02 09:00:00", "Cliente Pagado", 8000, "PAGADA"),
+            (12, "2026-12-02 09:15:00", "Cliente Mas Antiguo", 3000, "ABIERTA"),
+            (13, "2026-12-02 09:45:00", "Cliente Intermedio", 6200, "ABIERTA"),
+            (14, "2026-12-02 08:50:00", "Cliente Cerrado", 1500, "CERRADA"),
+        ],
+    )
+    db_conexion.commit()
+
+    ordenes = listar_ordenes_abiertas(cursor)
+
+    assert [orden["OrdenID"] for orden in ordenes] == [12, 13, 10]
+    assert [orden["NombreCliente"] for orden in ordenes] == [
+        "Cliente Mas Antiguo",
+        "Cliente Intermedio",
+        "Cliente Mas Reciente",
+    ]
+    assert [orden["Total"] for orden in ordenes ] == [3000, 6200, 4500]
+    assert [orden["FechaHora"] for orden in ordenes ] == [
+        "2026-12-02 09:15:00",
+        "2026-12-02 09:45:00",
+        "2026-12-02 10:30:00",
+        ]
