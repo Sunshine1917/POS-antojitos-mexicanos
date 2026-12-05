@@ -1,13 +1,33 @@
+import os
+from dotenv import load_dotenv
+
 from fastapi import FastAPI
-from routers import pago,menu,orden
+from fastapi.middleware.cors import CORSMiddleware
+
+from routers import pago, menu, orden
+
+load_dotenv()
 
 app = FastAPI()
 
-#Routers
+raw_origins = os.getenv("CORS_ORIGINS", "http://localhost:5173")
+
+origins = [origin.strip() for origin in raw_origins.split(",") if origin.strip()]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "PUT"],
+    allow_headers=["*"],
+)
+
+# Routers
 app.include_router(pago.router)
 app.include_router(menu.router)
 app.include_router(orden.router)
 
+
 @app.get("/")
-async def home(): 
+async def home():
     return "Welcome to Antojitos Mexicanos Kari"
