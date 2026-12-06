@@ -216,14 +216,13 @@ def test_get_ordenes_devuelve_solo_abiertas_en_orden_fifo_y_total_como_texto(
         INSERT INTO ORDEN (OrdenID, FechaHora, NombreCliente, Total, Estado)
         VALUES (?,?,?,?,?);
         """,
-        
-            [
-                (101, "2026-12-02 11:00:00", "Cliente Mas Reciente", 12550, "ABIERTA"),
-                (102, "2026-12-02 09:00:00", "Cliente Pagado", 8000, "PAGADA"),
-                (103, "2026-12-02 09:30:00", "Cliente Mas Antiguo", 4500, "ABIERTA"),
-                (104, "2026-12-02 10:15:00", "Cliente Intermedio", 9905, "ABIERTA"),
-                (105, "2026-12-02 08:30:00", "Cliente Cerrado", 3000, "CERRADA"),
-            ],
+        [
+            (101, "2026-12-02 11:00:00", "Cliente Mas Reciente", 12550, "ABIERTA"),
+            (102, "2026-12-02 09:00:00", "Cliente Pagado", 8000, "PAGADA"),
+            (103, "2026-12-02 09:30:00", "Cliente Mas Antiguo", 4500, "ABIERTA"),
+            (104, "2026-12-02 10:15:00", "Cliente Intermedio", 9905, "ABIERTA"),
+            (105, "2026-12-02 08:30:00", "Cliente Cerrado", 3000, "CERRADA"),
+        ],
     )
 
     db_e2e.commit()
@@ -232,8 +231,8 @@ def test_get_ordenes_devuelve_solo_abiertas_en_orden_fifo_y_total_como_texto(
     assert respuesta.status_code == 200
     datos = respuesta.json()
 
-    assert[orden["OrdenID"] for orden in datos] == [103, 104, 101]
-    assert[orden["NombreCliente"] for orden in datos] == [
+    assert [orden["OrdenID"] for orden in datos] == [103, 104, 101]
+    assert [orden["NombreCliente"] for orden in datos] == [
         "Cliente Mas Antiguo",
         "Cliente Intermedio",
         "Cliente Mas Reciente",
@@ -243,6 +242,7 @@ def test_get_ordenes_devuelve_solo_abiertas_en_orden_fifo_y_total_como_texto(
     assert all(isinstance(orden["Total"], str) for orden in datos)
 
     assert all("Estado" not in orden for orden in datos)
+
 
 def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
     contenido_orden = {
@@ -257,7 +257,7 @@ def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
                     {
                         "Platillo": 3,
                         "Cantidad": 2,
-                        "Modificador": [1,2],
+                        "Modificador": [1, 2],
                         "Notas": "Sin salsa",
                         "Contiene": [],
                     }
@@ -266,7 +266,7 @@ def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
         ],
     }
 
-    respuesta_post = cliente_e2e.post("/ordenes", json= contenido_orden)
+    respuesta_post = cliente_e2e.post("/ordenes", json=contenido_orden)
     assert respuesta_post.status_code == 201
     orden_id = respuesta_post.json()["OrdenID"]
 
@@ -285,7 +285,7 @@ def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
     assert raiz["Cantidad"] == 1
     assert raiz["Notas"] == "Bien dorada"
     assert raiz["Modificadores"] == [
-        {"NombreModificador": "Sin cebolla", "Cantidad":1}
+        {"NombreModificador": "Sin cebolla", "Cantidad": 1}
     ]
     assert "PrecioTotalPlatillo" not in raiz
 
@@ -300,6 +300,7 @@ def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
     ]
     assert hijo["Contiene"] == []
 
+
 def test_get_comanda_con_id_inexistente_responde_404(cliente_e2e):
     id_inexistente = 99999
     respuesta = cliente_e2e.get(f"/ordenes/{id_inexistente}/comanda")
@@ -307,6 +308,7 @@ def test_get_comanda_con_id_inexistente_responde_404(cliente_e2e):
     assert respuesta.status_code == 404
     detalle = respuesta.json()["detail"]
     assert "no existe" in detalle.lower()
+
 
 def test_get_ticket_con_id_inexistente_responde_404(cliente_e2e):
     id_inexistente = 99999
@@ -316,7 +318,10 @@ def test_get_ticket_con_id_inexistente_responde_404(cliente_e2e):
     detalle = respuesta.json()["detail"]
     assert "no existe" in detalle.lower()
 
-def test_flujo_e2e_crear_y_cobrar_orden_conserva_total_y_marca_pagada(cliente_e2e, db_e2e):
+
+def test_flujo_e2e_crear_y_cobrar_orden_conserva_total_y_marca_pagada(
+    cliente_e2e, db_e2e
+):
     contenido_orden = {
         "NombreCliente": "Cliente Que Paga",
         "Platillos": [
@@ -339,7 +344,7 @@ def test_flujo_e2e_crear_y_cobrar_orden_conserva_total_y_marca_pagada(cliente_e2
     datos_cobro = respuesta_cobro.json()
     assert datos_cobro["OrdenID"] == orden_id
     assert datos_cobro["Total"] == total_esperado
-    assert isinstance(datos_cobro["Total"],str)
+    assert isinstance(datos_cobro["Total"], str)
     assert "Message" in datos_cobro and len(datos_cobro["Message"]) > 0
 
     fila_orden = db_e2e.execute(
@@ -352,7 +357,10 @@ def test_flujo_e2e_crear_y_cobrar_orden_conserva_total_y_marca_pagada(cliente_e2
     assert respuesta_ticket.status_code == 200
     assert respuesta_ticket.json()["Total"] == total_esperado
 
-def test_post_cobrar_rechaza_orden_cerrada_con_409_y_conserva_estado(cliente_e2e,db_e2e):
+
+def test_post_cobrar_rechaza_orden_cerrada_con_409_y_conserva_estado(
+    cliente_e2e, db_e2e
+):
     contenido_orden = {
         "NombreCliente": "Cliente Orden Cerrada",
         "Platillos": [
@@ -364,7 +372,7 @@ def test_post_cobrar_rechaza_orden_cerrada_con_409_y_conserva_estado(cliente_e2e
         ],
     }
 
-    respuesta_post = cliente_e2e.post("/ordenes",json=contenido_orden)
+    respuesta_post = cliente_e2e.post("/ordenes", json=contenido_orden)
     assert respuesta_post.status_code == 201
     orden_id = respuesta_post.json()["OrdenID"]
 
@@ -380,7 +388,19 @@ def test_post_cobrar_rechaza_orden_cerrada_con_409_y_conserva_estado(cliente_e2e
     assert "no puede modificarse" in detalle.lower()
 
     fila_orden = db_e2e.execute(
-        "SELECT Estado FROM ORDEN WHERE OrdenID = ?;",
-        (orden_id,)
+        "SELECT Estado FROM ORDEN WHERE OrdenID = ?;", (orden_id,)
     ).fetchone()
     assert fila_orden["Estado"] == "CERRADA"
+
+
+def test_get_modificadores_devuelve_catalogo_esperado(cliente_e2e):
+    respuesta = cliente_e2e.get("/menu/modificadores")
+    assert respuesta.status_code == 200
+
+    modificadores = respuesta.json()
+    assert len(modificadores) == 3
+    assert modificadores == [
+        {"ModificadorID": 1, "Name": "Sabor: Queso Prueba", "PrecioExtra": 0},
+        {"ModificadorID": 2, "Name": "Extra: Pollo", "PrecioExtra": 800},
+        {"ModificadorID": 3, "Name": "Sin cebolla", "PrecioExtra": 0},
+    ]
