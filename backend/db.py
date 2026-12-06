@@ -19,7 +19,8 @@ def dict_factory(cursor, row):
 def get_db():
     sqlConect = sqlite3.connect(DB_PATH,
                                 detect_types = sqlite3.PARSE_DECLTYPES |
-                                sqlite3.PARSE_COLNAMES)
+                                sqlite3.PARSE_COLNAMES,
+                                check_same_thread= False,)
     sqlConect.execute("PRAGMA foreign_keys = ON")
     sqlConect.row_factory = dict_factory
     cursor_obj = sqlConect.cursor()
