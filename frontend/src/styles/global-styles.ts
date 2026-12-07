@@ -173,4 +173,192 @@ export const globalStyles = {
     fontWeight: "bold",
     transition: "opacity 0.12s ease, transform 0.1s ease",
   },
+
+  // === Pantalla Toma de Orden ===
+
+  buscadorContenedor: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10pt",
+    backgroundColor: Colors.bgCard,
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    borderRadius: "52px",
+    padding: "10pt 12pt",
+    marginBottom: "12px"
+  },
+
+  buscadorInput: {
+    flex: 1,
+    border: "none",
+    outline: "none",
+    backgroundColor: "transparent",
+    fontSize: "12.5pt",
+    color: Colors.textDark,
+  },
+
+  categoriasFila: {
+    display: "flex",
+    flexDirection: "row",
+    gap: "8pt",
+    overflowX: "auto",
+    WebkitOverflowScrolling: "touch",
+    paddingBottom: "4pt",
+    scrollbarWidth: "none",
+  },
+
+  categoriaPill: {
+    flexShrink: 0,
+    padding: "7pt 16pt",
+    borderRadius: "50px",
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    color: Colors.talaveraBlue,
+    fontSize: "12pt",
+    fontWeight: "bold",
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+  },
+
+  categoriaPillActiva: {
+    flexShrink: 0,
+    padding: "7pt 16pt",
+    borderRadius: "50px",
+    border: `1.5px solid ${Colors.brandPrimary}`,
+    backgroundColor: Colors.brandPrimary,
+    color: Colors.textLight,
+    fontSize: "12pt",
+    fontWeight: "bold",
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+  },
+
+  catalogoVacio:{
+    textAlign: "center",
+    color: Colors.textMuted,
+    marginTop: "24px",
+    fontSize:"15px",
+  },
+
+  catalogoGrid:{
+    display: "grid",
+    gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
+    gap: "12px",
+    marginTop: "14px",
+  },
+
+
+  platilloCard: {
+    display: "flex",
+    backgroundColor: Colors.bgCard,
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    color: Colors.textDark,
+    textAlign: "left",
+    cursor:"pointer",
+    borderRadius: "16px",
+    padding: "10pt",
+    flexDirection: "column",
+    gap: "8pt",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.7)",
+  },
+
+  platilloImagenPlaceholder: {
+    width: "100%",
+    height: "92px",
+    borderRadius: "12px",
+    backgroundColor: Colors.brandAccent,
+    overflow: "hidden",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  platilloImagen: {
+    width: "100%",
+    height: "100%",
+    objectFit: "cover",
+  },
+
+
+  platilloNombre: {
+    fontSize: "12.5pt",
+    fontWeight: "bold",
+    color: Colors.textDark,
+    margin: 0,
+  },
+
+  platilloPie: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginTop: "auto",
+    paddingTop: "4px",
+  },
+
+  platilloPrecio: {
+    fontSize: "15px",
+    fontWeight: 700,
+    color: Colors.brandPrimary,
+  },
+
+  botonAgregarCircular: {
+    width: "34px",
+    height: "34px",
+    borderRadius: "50%",
+    backgroundColor: Colors.brandPrimary,
+    color: Colors.textLight,
+    border: "none",
+    fontSize: "20px",
+    fontWeight: 700,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    lineHeight: 1,
+    flexShrink: 0,
+  },
+
+  barraOrdenActual: {
+    position: "fixed",
+    bottom: "102px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    width: "calc(100% - 32px)",
+    maxWidth: "448px",
+    backgroundColor: Colors.brandPrimary,
+    border: `2px solid ${Colors.brandAccent}`,
+    borderRadius: "18px",
+    padding: "10pt 14pt",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    color: Colors.textLight,
+    cursor: "pointer",
+    zIndex: 90,
+    boxShadow: "0 4px 10px rgba(51, 16, 11, 0.35)",
+  },
+
+  barraOrdenBadge: {
+    width: "26px",
+    height: "26px",
+    borderRadius: "50%",
+    backgroundColor: Colors.brandAccent,
+    color: Colors.textDark,
+    fontWeight: "bold",
+    fontSize: "12pt",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+
+  barraOrdenTexto: {
+    fontSize: "14pt",
+    fontWeight: "bold",
+    color: Colors.textLight,
+  },
+
+  barraOrdenTotal: {
+    fontSize: "13.5pt",
+    fontWeight: "bold",
+    color: Colors.brandAccent,
+  },
 } satisfies Record<string, CSSProperties>;
