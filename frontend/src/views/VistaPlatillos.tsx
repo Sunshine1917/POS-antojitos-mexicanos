@@ -5,6 +5,9 @@ import { filtrarPlatillos } from "../utils/filtrarPlatillo";
 import { BuscarPlatillos } from "../components/BuscadorPlatillos";
 import { Colors } from "../constants/Colors";
 import { CatalogoPlatillos } from "../components/CatalogoPlatillos";
+import { useComanda } from "../hooks/useComanda";
+import { globalStyles } from "../styles/global-styles";
+import { BarraOrdenActiva } from "../components/BarrraOrdenActiva";
 
 
 export function VistaPlatillos() {
@@ -16,6 +19,13 @@ export function VistaPlatillos() {
         cargando: cargandoMenu,
         error: errorMenu,
     } = useMenu();
+
+    const{
+        items,
+        totalArticulos,
+        subtotal,
+        agregarRapido,
+    } = useComanda();
 
     const platillosFiltrados = filtrarPlatillos(
         platillos,
@@ -42,8 +52,13 @@ export function VistaPlatillos() {
 
             {!cargandoMenu && !errorMenu && ( <CatalogoPlatillos
                 platillos={platillosFiltrados}
-                onSeleccionarPlatillo={(platillo: PlatilloMenu) => console.log("Platillo seleccionado", platillo)}/>
+                onSeleccionarPlatillo={(platillo: PlatilloMenu) => console.log("Platillo seleccionado", platillo)}
+                onAgregarRapido={agregarRapido}/>
             )}
+
+            <BarraOrdenActiva totalArticulos={totalArticulos}
+            subtotal={subtotal}
+            onAbrirResumen={() => console.log("Abrir resumen:", items)}/>
         </div>
     );
 }

@@ -319,7 +319,7 @@ export const globalStyles = {
 
   barraOrdenActual: {
     position: "fixed",
-    bottom: "102px",
+    bottom: "96pt",
     left: "50%",
     transform: "translateX(-50%)",
     width: "calc(100% - 32px)",
