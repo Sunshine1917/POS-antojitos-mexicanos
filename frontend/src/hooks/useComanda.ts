@@ -51,8 +51,8 @@ export function useComanda() {
     });
   }
 
-  function agregarPersonalizado(nuevoItem: Omit<ItemComanda, "uid">) {
-    setItems((prevItems) => [...prevItems, { ...nuevoItem, id: generarUid() }]);
+  function agregarPersonalizado(nuevoItem: Omit<ItemComanda, "comandaID">) {
+    setItems((prevItems) => [...prevItems, { ...nuevoItem, comandaID: generarUid() }]);
   }
 
   function cambiarCantidad(uid: string, delta:number){

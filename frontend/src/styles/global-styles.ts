@@ -361,4 +361,231 @@ export const globalStyles = {
     fontWeight: "bold",
     color: Colors.brandAccent,
   },
+
+  // === Modal Resumen de Orden ===
+
+  modalOverlay: {
+    position: "fixed",
+    inset: 0,
+    backgroundColor: "rgba(51, 16, 11, 0.55)",
+    display: "flex",
+    alignItems: "flex-end",
+    justifyContent: "center",
+    zIndex: 1100,
+  },
+
+  modalContenedor: {
+    width: "100%",
+    maxWidth: "560px",
+    maxHeight: "88vh",
+    backgroundColor: Colors.bgCard,
+    borderTop: `3px solid ${Colors.brandAccent}`,
+    borderLeft: `2px solid ${Colors.talaveraBlue}`,
+    borderRight: `2px solid ${Colors.talaveraBlue}`,
+    borderTopLeftRadius: "24px",
+    borderTopRightRadius: "24px",
+    padding: "20px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+    boxShadow: "0 -8px 24px rgba(51, 16, 11, 0.35)",
+  },
+
+  modalHeader: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    borderBottom: `1.5px solid ${Colors.talaveraBlue}`,
+    paddingBottom: "12px",
+  },
+
+  modalTitulo: {
+    margin: 0,
+    fontSize: "15pt",
+    fontWeight: "bold",
+    color: Colors.talaveraBlue,
+  },
+
+  modalBotonCerrar: {
+    border: "none",
+    backgroundColor: "transparent",
+    fontSize: "20pt",
+    lineHeight: 1,
+    cursor: "pointer",
+    color: Colors.textMuted,
+    padding: "4px 8px",
+  },
+
+  modalListaScroll: {
+    overflowY: "auto",
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    flex: 1,
+    paddingRight: "4px",
+  },
+
+  modalTextoVacio: {
+    textAlign: "center",
+    color: Colors.textMuted,
+    padding: "24px 0",
+    fontSize: "12pt",
+  },
+
+  modalRenglonItem: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: "12px",
+    padding: "12px",
+    borderRadius: "14px",
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+  },
+
+  modalItemInfo: {
+    flex: 1,
+  },
+
+  modalItemNombre: {
+    fontWeight: "bold",
+    fontSize: "12.5pt",
+    color: Colors.textDark,
+  },
+
+  modalItemSubtexto: {
+    fontSize: "10.5pt",
+    color: Colors.textMuted,
+    marginTop: "2px",
+  },
+
+  modalItemNota: {
+    fontSize: "10pt",
+    fontStyle: "italic",
+    color: Colors.textMuted,
+    marginTop: "2px",
+  },
+
+  modalItemPrecio: {
+    fontWeight: "bold",
+    fontSize: "12pt",
+    color: Colors.brandPrimary,
+    marginTop: "4px",
+  },
+
+  modalControlesCantidad: {
+    display: "flex",
+    alignItems: "center",
+    gap: "8px",
+  },
+
+  modalBotonMenos: {
+    width: "34px",
+    height: "34px",
+    borderRadius: "50%",
+    border: `1.5px solid ${Colors.brandPrimary}`,
+    backgroundColor: Colors.bgCard,
+    color: Colors.brandPrimary,
+    fontWeight: "bold",
+    fontSize: "14pt",
+    cursor: "pointer",
+  },
+
+  modalCantidadValor: {
+    minWidth: "24px",
+    textAlign: "center",
+    fontWeight: "bold",
+    fontSize: "12.5pt",
+    color: Colors.textDark,
+  },
+
+  modalBotonMas: {
+    width: "34px",
+    height: "34px",
+    borderRadius: "50%",
+    border: "none",
+    backgroundColor: Colors.brandPrimary,
+    color: Colors.textLight,
+    fontWeight: "bold",
+    fontSize: "14pt",
+    cursor: "pointer",
+  },
+
+  modalBotonQuitar: {
+    marginLeft: "4px",
+    border: "none",
+    backgroundColor: "transparent",
+    color: Colors.textMuted,
+    fontSize: "10.5pt",
+    textDecoration: "underline",
+    cursor: "pointer",
+  },
+
+  modalFormulario: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "12px",
+    borderTop: `1.5px solid ${Colors.talaveraBlue}`,
+    paddingTop: "12px",
+  },
+
+  modalLabelCliente: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "6px",
+    fontWeight: "bold",
+    fontSize: "11.5pt",
+    color: Colors.textDark,
+  },
+
+  modalInputCliente: {
+    padding: "12px 14px",
+    borderRadius: "12px",
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    color: Colors.textDark,
+    fontSize: "12pt",
+    outline: "none",
+  },
+
+  modalErrorTexto: {
+    margin: 0,
+    color: Colors.brandPrimary,
+    fontSize: "11pt",
+    fontWeight: "bold",
+  },
+
+  modalFilaTotal: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: "14pt",
+    fontWeight: "bold",
+    color: Colors.textDark,
+  },
+
+  modalBotonConfirmar: {
+    width: "100%",
+    padding: "14px",
+    borderRadius: "999px",
+    border: `2px solid ${Colors.brandAccent}`,
+    backgroundColor: Colors.brandPrimary,
+    color: Colors.textLight,
+    fontWeight: "bold",
+    fontSize: "13pt",
+    cursor: "pointer",
+  },
+
+  modalBotonConfirmarDeshabilitado: {
+    width: "100%",
+    padding: "14px",
+    borderRadius: "999px",
+    border: "none",
+    backgroundColor: Colors.textMuted,
+    color: Colors.textLight,
+    fontWeight: "bold",
+    fontSize: "13pt",
+    cursor: "not-allowed",
+    opacity: 0.7,
+  },
 } satisfies Record<string, CSSProperties>;
