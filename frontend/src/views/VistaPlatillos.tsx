@@ -9,6 +9,7 @@ import { useComanda } from "../hooks/useComanda";
 import { BarraOrdenActiva } from "../components/BarrraOrdenActiva";
 import { ModalResumenOrden } from "../components/ModalResumenOrden";
 import { crearOrden, mapearPedido } from "../api/ordenes";
+import { ModalPersonalizarPlatillo } from "../components/ModalPersonalizarPlatillos";
 
 export function VistaPlatillos() {
     const [categoriaActiva, setCategoriaActiva] = useState<CategoriaMenu>("Todos");
@@ -19,11 +20,13 @@ export function VistaPlatillos() {
     const [enviandoOrden, setEnviandoOrden] = useState(false);
     const [errorEnvioOrden, setErrorEnvioOrden] = useState<string | null>(null);
     const [mensajeExito, setMensajeExito] = useState<string | null>(null);
+    const [platilloPersonalizando, setPlatilloPersonalizando] = useState<PlatilloMenu | null>(null);
 
     const {
         platillos,
         cargando: cargandoMenu,
         error: errorMenu,
+        modificadores,
     } = useMenu();
 
     const {
@@ -34,6 +37,7 @@ export function VistaPlatillos() {
         cambiarCantidad,
         eliminarItem,
         limpiarComanda,
+        agregarPersonalizado,
     } = useComanda();
 
     const platillosFiltrados = filtrarPlatillos(
@@ -111,9 +115,10 @@ export function VistaPlatillos() {
             {!cargandoMenu && !errorMenu && (
                 <CatalogoPlatillos
                     platillos={platillosFiltrados}
-                    onSeleccionarPlatillo={(platillo: PlatilloMenu) =>
-                        console.log("Platillo seleccionado", platillo)
-                    }
+                    onSeleccionarPlatillo={(platillo: PlatilloMenu) =>{
+                        setMensajeExito(null);
+                        setPlatilloPersonalizando(platillo);
+                    }}
                     onAgregarRapido={(platillo) => {
                         setMensajeExito(null);
                         agregarRapido(platillo);
@@ -129,6 +134,17 @@ export function VistaPlatillos() {
                     setModalResumenAbierto(true);
                 }}
             />
+
+            <ModalPersonalizarPlatillo
+            abierto={platilloPersonalizando !== null}
+            platillo={platilloPersonalizando}
+            catalogoPlatillos={platillos}
+            modificadoresDisponibles={modificadores}
+            onCerrar={() => setPlatilloPersonalizando(null)}
+            onConfirmar={(platilloPersonalizado) => {
+                setMensajeExito(null);
+                agregarPersonalizado(platilloPersonalizado);
+            }}/>
 
             <ModalResumenOrden
                 abierto={modalResumenAbierto}

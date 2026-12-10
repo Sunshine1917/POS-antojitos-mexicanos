@@ -445,6 +445,7 @@ export const globalStyles = {
 
   modalItemInfo: {
     flex: 1,
+    textAlign: "left",
   },
 
   modalItemNombre: {
@@ -457,6 +458,14 @@ export const globalStyles = {
     fontSize: "10.5pt",
     color: Colors.textMuted,
     marginTop: "2px",
+    paddingLeft: "8px",
+  },
+
+  modalItemSubtextoIndentado: {
+    fontSize: "10.5pt",
+    color: Colors.textMuted,
+    marginTop: "2px",
+    paddingLeft: "22px",
   },
 
   modalItemNota: {
@@ -587,5 +596,177 @@ export const globalStyles = {
     fontSize: "13pt",
     cursor: "not-allowed",
     opacity: 0.7,
+  },
+
+  // === Modal Personalizar Platillo ===
+
+  modalContenedorScroll: {
+    width: "100%",
+    maxWidth: "560px",
+    maxHeight: "90vh",
+    overflowY: "auto",
+    backgroundColor: Colors.bgCard,
+    borderTop: `3px solid ${Colors.brandAccent}`,
+    borderLeft: `2px solid ${Colors.talaveraBlue}`,
+    borderRight: `2px solid ${Colors.talaveraBlue}`,
+    borderTopLeftRadius: "24px",
+    borderTopRightRadius: "24px",
+    padding: "20px",
+    display: "flex",
+    flexDirection: "column",
+    gap: "16px",
+    boxShadow: "0 -8px 24px rgba(51, 16, 11, 0.35)",
+  },
+
+  modalSubtituloPrecio: {
+    margin: "4px 0 0",
+    color: Colors.textMuted,
+    fontSize: "11pt",
+  },
+
+  modalFilaCantidadPrincipal: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingBottom: "12px",
+    borderBottom: `1.5px solid ${Colors.talaveraBlue}`,
+  },
+
+  modalSeccionEtiqueta: {
+    fontWeight: "bold",
+    fontSize: "11.5pt",
+    color: Colors.talaveraBlue,
+    margin: "0 0 8px 0",
+  },
+
+  modalChipsContenedor: {
+    display: "flex",
+    flexWrap: "wrap",
+    gap: "8px",
+  },
+
+  modalChipModificador: {
+    padding: "8px 14px",
+    borderRadius: "999px",
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    color: Colors.textDark,
+    fontWeight: "bold",
+    fontSize: "10.5pt",
+    cursor: "pointer",
+  },
+
+  modalChipModificadorActivo: {
+    padding: "8px 14px",
+    borderRadius: "999px",
+    border: `1.5px solid ${Colors.brandPrimary}`,
+    backgroundColor: Colors.brandPrimary,
+    color: Colors.textLight,
+    fontWeight: "bold",
+    fontSize: "10.5pt",
+    cursor: "pointer",
+  },
+
+  modalFilaSelectorSubplatillo: {
+    display: "flex",
+    gap: "8px",
+  },
+
+  modalSelectSubplatillo: {
+    flex: 1,
+    padding: "10px 12px",
+    borderRadius: "12px",
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    color: Colors.textDark,
+    fontSize: "11pt",
+    outline: "none",
+  },
+
+  modalBotonAnadirSub: {
+    padding: "10px 16px",
+    borderRadius: "12px",
+    border: "none",
+    backgroundColor: Colors.brandAccent,
+    color: Colors.textDark,
+    fontWeight: "bold",
+    fontSize: "11pt",
+    cursor: "pointer",
+    whiteSpace: "nowrap",
+  },
+
+  modalBotonAnadirSubDeshabilitado: {
+    padding: "10px 16px",
+    borderRadius: "12px",
+    border: "none",
+    backgroundColor: Colors.textMuted,
+    color: Colors.textLight,
+    fontWeight: "bold",
+    fontSize: "11pt",
+    cursor: "not-allowed",
+    opacity: 0.6,
+    whiteSpace: "nowrap",
+  },
+
+  modalListaSubplatillos: {
+    listStyle: "none",
+    padding: 0,
+    margin: "10px 0 0",
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+  },
+
+  modalRenglonSubplatillo: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    padding: "8px 12px",
+    borderRadius: "12px",
+    border: `1px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    fontSize: "11pt",
+    color: Colors.textDark,
+  },
+
+  modalSubplatilloCabecera: {
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "space-between",
+    width: "100%",
+  },
+
+  modalRenglonSubplatilloColumna: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    padding: "10px 12px",
+    borderRadius: "12px",
+    border: `1px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    fontSize: "11pt",
+    color: Colors.textDark,
+  },
+
+  modalChipSubModificador: {
+    padding: "4px 10px",
+    borderRadius: "999px",
+    border: `1px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    color: Colors.textDark,
+    fontWeight: "bold",
+    fontSize: "9.5pt",
+    cursor: "pointer",
+  },
+
+  modalChipSubModificadorActivo: {
+    padding: "4px 10px",
+    borderRadius: "999px",
+    border: `1px solid ${Colors.brandPrimary}`,
+    backgroundColor: Colors.brandPrimary,
+    color: Colors.textLight,
+    fontWeight: "bold",
+    fontSize: "9.5pt",
+    cursor: "pointer",
   },
 } satisfies Record<string, CSSProperties>;

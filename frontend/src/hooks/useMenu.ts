@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
+import {
+  obtenerModificadores,
+  obtenerPlatillos,
+  type ModificadorCatalogo,
+  type PlatilloCatalogo,
+} from "../api/menu";
 
-export interface PlatilloMenu {
-  PlatilloID: number;
-  Name: string;
-  PrecioActual: number | string;
-  Activo: number;
-}
-
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:8000";
+export type PlatilloMenu = PlatilloCatalogo;
 
 export function useMenu() {
   const [platillos, setPlatillos] = useState<PlatilloMenu[]>([]);
+  const [modificadores, setModificadores] = useState<ModificadorCatalogo[]>([]);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -21,13 +21,14 @@ export function useMenu() {
       try {
         setCargando(true);
         setError(null);
-        const resp = await fetch(`${API_URL}/menu/`);
-        if (!resp.ok) {
-          throw new Error(`Error HTTP ${resp.status}`);
-        }
-        const datos: PlatilloMenu[] = await resp.json();
+        const [listaPlatillos, listaModificadores] = await Promise.all([
+          obtenerPlatillos(),
+          obtenerModificadores(),
+        ]);
+
         if (!cancelado) {
-          setPlatillos(datos.filter((item) => item.Activo === 1));
+          setPlatillos(listaPlatillos);
+          setModificadores(listaModificadores);
         }
       } catch (err) {
         if (!cancelado) {
@@ -47,5 +48,6 @@ export function useMenu() {
       cancelado = true;
     };
   }, []);
-  return { platillos, cargando, error };
+
+  return { platillos, modificadores, cargando, error };
 }

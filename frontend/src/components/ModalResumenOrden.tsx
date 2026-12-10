@@ -87,20 +87,32 @@ export function ModalResumenOrden({
               return (
                 <div key={item.comandaID} style={globalStyles.modalRenglonItem}>
                   <div style={globalStyles.modalItemInfo}>
-                    <div style={globalStyles.modalItemNombre}>
-                      {item.NombrePlatillo}
-                    </div>
+                    <div style={globalStyles.modalItemNombre}>{item.NombrePlatillo}</div>
 
-                    {item.Modificadores.length > 0 && (
-                      <div style={globalStyles.modalItemSubtexto}>
-                        + {item.Modificadores.map((m) => m.Name).join(", ")}
+                    {item.Modificadores.map((mod) => (
+                      <div key={mod.ModificadorID} style={globalStyles.modalItemSubtexto}>
+                        - {mod.Name}
                       </div>
-                    )}
+                    ))}
 
-                    {item.Notas.trim() !== "" && (
-                      <div style={globalStyles.modalItemNota}>
-                        Nota: {item.Notas}
-                      </div>
+                    {item.Contiene.map((sub) => {
+                      const modsSub =
+                        sub.Modificadores.length > 0
+                          ? ` (${sub.Modificadores.map((m) => m.Name).join(", ")})`
+                          : "";
+                      return (
+                        <div
+                          key={sub.comandaID}
+                          style={globalStyles.modalItemSubtextoIndentado}
+                        >
+                          - Incluye: {sub.Cantidad}x {sub.NombrePlatillo}
+                          {modsSub}
+                        </div>
+                      );
+                    })}
+
+                    {item.Notas && (
+                      <div style={globalStyles.modalItemNota}>Nota: {item.Notas}</div>
                     )}
 
                     <div style={globalStyles.modalItemPrecio}>
