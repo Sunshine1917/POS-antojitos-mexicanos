@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { obtenerOrdenesAbiertas, type OrdenAbierta } from "../api/ordenes";
 
 export const useOrdenesAbiertas = () => {
@@ -6,31 +6,24 @@ export const useOrdenesAbiertas = () => {
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    let activo = true;
-    obtenerOrdenesAbiertas()
-      .then((datos) => {
-        if (activo) {
-          setOrdenes(datos);
-          setError(null);
-        }
-      })
-      .catch((err: unknown) => {
-        if (activo) {
-          const mensaje =
-            err instanceof Error ? err.message : "Error al cargar las ordenes";
-          setError(mensaje);
-        }
-      })
-      .finally(() => {
-        if (activo) {
-          setCargando(false);
-        }
-      });
-
-    return () => {
-      activo = false;
-    };
+  const cargarOrdenes = useCallback(async () => {
+    setCargando(true);
+    try {
+      const datos = await obtenerOrdenesAbiertas();
+      setOrdenes(datos);
+      setError(null);
+    } catch (error: unknown) {
+      const mensaje =
+        error instanceof Error ? error.message : "Error al cargar las ordenes";
+      setError(mensaje);
+    } finally {
+      setCargando(false);
+    }
   }, []);
-  return { ordenes, cargando, error };
+
+  useEffect(() => {
+    cargarOrdenes();
+  }, [cargarOrdenes]);
+
+  return { ordenes, cargando, error, recargar: cargarOrdenes };
 };
