@@ -5,10 +5,7 @@ import {
   type ItemComanda,
 } from "../utils/comandaCalculos";
 import type { PlatilloMenu } from "./useMenu";
-import {
-  obtenerModificadores,
-  type ModificadorCatalogo,
-} from "../api/menu";
+import { obtenerModificadores, type ModificadorCatalogo } from "../api/menu";
 import type { ComandaDetalle, NodoPlatilloDetalle } from "../api/ordenes";
 
 function generarUid(): string {
@@ -83,8 +80,9 @@ function mapearNodoAItemComanda(
       const idDirecto = Number(m.ModificadorID ?? m.modificador_id ?? 0);
       const modCatalogo =
         idDirecto > 0
-          ? catalogoModificadores.find((mc) => mc.ModificadorID === idDirecto) ??
-            null
+          ? (catalogoModificadores.find(
+              (mc) => mc.ModificadorID === idDirecto,
+            ) ?? null)
           : resolverModificadorCatalogo(modNombre, catalogoModificadores);
 
       const idResueltoMod =
@@ -104,7 +102,7 @@ function mapearNodoAItemComanda(
       return {
         ModificadorID: idResueltoMod,
         Name: modNombre || modCatalogo?.Name || "",
-        PrecioExtra: Number(extraRaw)
+        PrecioExtra: Number(extraRaw),
       };
     })
     .filter((mod): mod is NonNullable<typeof mod> => mod !== null);
@@ -147,6 +145,37 @@ export function useComanda() {
         NombrePlatillo: platillo.Name,
         PrecioBase: Number(platillo.PrecioActual),
         Cantidad: 1,
+        Modificadores: [],
+        Notas: "",
+        Contiene: [],
+      };
+
+      return [...prevItems, nuevoItem];
+    });
+  }
+
+  function agregarConCantidad(platillo: PlatilloMenu, cantidad: number) {
+    if (cantidad <= 0) return;
+
+    setItems((prevItems) => {
+      const indiceExistente = prevItems.findIndex((item) =>
+        esRenglonSencilloMismoPlatillo(item, platillo.PlatilloID),
+      );
+
+      if (indiceExistente !== -1) {
+        return prevItems.map((item, indice) =>
+          indice === indiceExistente
+            ? { ...item, Cantidad: item.Cantidad + cantidad }
+            : item,
+        );
+      }
+
+      const nuevoItem: ItemComanda = {
+        comandaID: generarUid(),
+        PlatilloID: platillo.PlatilloID,
+        NombrePlatillo: platillo.Name,
+        PrecioBase: Number(platillo.PrecioActual),
+        Cantidad: cantidad,
         Modificadores: [],
         Notas: "",
         Contiene: [],
@@ -211,6 +240,7 @@ export function useComanda() {
     totalArticulos,
     subtotal,
     agregarRapido,
+    agregarConCantidad,
     agregarPersonalizado,
     cambiarCantidad,
     eliminarItem,

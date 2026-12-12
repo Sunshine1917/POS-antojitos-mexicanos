@@ -19,6 +19,10 @@ import {
 } from "../api/ordenes";
 import { ModalPersonalizarPlatillo } from "../components/ModalPersonalizarPlatillos";
 import { globalStyles } from "../styles/global-styles";
+import {
+  ORDENES_RAPIDAS,
+  type OrdenRapidaConfig,
+} from "../config/accesosRapidos";
 
 interface VistaPlatillosProps {
   ordenEditando?: ComandaDetalle | null;
@@ -54,6 +58,7 @@ export function VistaPlatillos({
     totalArticulos,
     subtotal,
     agregarRapido,
+    agregarConCantidad,
     cambiarCantidad,
     eliminarItem,
     limpiarComanda,
@@ -74,6 +79,16 @@ export function VistaPlatillos({
     categoriaActiva,
     busqueda,
   );
+
+  function manejarOrdenRapida(opcion: OrdenRapidaConfig) {
+    const platilloEncontrado = platillos.find(
+      (p) => p.PlatilloID === opcion.platilloId,
+    );
+    if (!platilloEncontrado) return;
+
+    setMensajeExito(null);
+    agregarConCantidad(platilloEncontrado, opcion.cantidad);
+  }
 
   async function manejarConfirmarOrden() {
     setEnviandoOrden(true);
@@ -111,6 +126,15 @@ export function VistaPlatillos({
       setEnviandoOrden(false);
     }
   }
+
+  const ordenesRapidasActivas =
+    !cargandoMenu && !errorMenu && busqueda.trim() === ""
+      ? ORDENES_RAPIDAS.filter(
+        (opcion) =>
+          categoriaActiva === "Todos" ||
+          opcion.categoria === categoriaActiva,
+      )
+      : [];
 
   return (
     <div>
@@ -175,6 +199,9 @@ export function VistaPlatillos({
       {!cargandoMenu && !errorMenu && (
         <CatalogoPlatillos
           platillos={platillosFiltrados}
+          catalogoCompleto={platillos}
+          ordenesRapidas={ordenesRapidasActivas}
+          onAgregarOrdenRapida={manejarOrdenRapida}
           onSeleccionarPlatillo={(platillo: PlatilloMenu) => {
             setMensajeExito(null);
             setPlatilloPersonalizando(platillo);

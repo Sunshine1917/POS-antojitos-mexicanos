@@ -1,27 +1,40 @@
+import { formatearPesos } from "../api/menu";
+import type { OrdenRapidaConfig } from "../config/accesosRapidos";
 import type { PlatilloMenu } from "../hooks/useMenu";
 import { globalStyles } from "../styles/global-styles";
 
-interface Props {
+interface CatalogoPlatillosProps {
   platillos: PlatilloMenu[];
-  onSeleccionarPlatillo?: (platillo: PlatilloMenu) => void;
-  onAgregarRapido?: (platillo: PlatilloMenu) => void;
-}
-
-function formatearPrecio(precio: number | string): string {
-  const numero = typeof precio === "string" ? parseFloat(precio) : precio;
-  const enPesos =
-    Number.isInteger(numero) && numero >= 100 ? numero / 100 : numero;
-  return `$${enPesos.toFixed(2)}`;
+  catalogoCompleto: PlatilloMenu[];
+  ordenesRapidas?: OrdenRapidaConfig[];
+  onAgregarOrdenRapida?: (opcion: OrdenRapidaConfig) => void;
+  onSeleccionarPlatillo: (platillo: PlatilloMenu) => void;
+  onAgregarRapido: (platillo: PlatilloMenu) => void;
 }
 
 export function CatalogoPlatillos({
   platillos,
+  catalogoCompleto,
+  ordenesRapidas = [],
+  onAgregarOrdenRapida,
   onSeleccionarPlatillo,
   onAgregarRapido,
-}: Props) {
-  if (platillos.length === 0) {
+}: CatalogoPlatillosProps) {
+  const tarjetasRapidas = ordenesRapidas
+    .map((opcion) => ({
+      opcion,
+      platillo: catalogoCompleto.find(
+        (p) => p.PlatilloID === opcion.platilloId,
+      ),
+    }))
+    .filter(
+      (item): item is { opcion: OrdenRapidaConfig; platillo: PlatilloMenu } =>
+        item.platillo !== undefined,
+    );
+
+  if (platillos.length === 0 && tarjetasRapidas.length === 0) {
     return (
-      <p role="status" style={globalStyles.catalogoVacio}>
+      <p style={globalStyles.catalogoVacio}>
         No se encontraron platillos con ese filtro.
       </p>
     );
@@ -29,37 +42,72 @@ export function CatalogoPlatillos({
 
   return (
     <div style={globalStyles.catalogoGrid}>
+      {tarjetasRapidas.map(({ opcion, platillo }) => {
+        const precioTotalOrden =
+          Number(platillo.PrecioActual) * opcion.cantidad;
+
+        return (
+          <div
+            key={opcion.id}
+            role="button"
+            tabIndex={0}
+            onClick={() => onAgregarOrdenRapida?.(opcion)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onAgregarOrdenRapida?.(opcion);
+              }
+            }}
+            style={globalStyles.platilloCard}
+          >
+            <div style={globalStyles.platilloImagenPlaceholder} />
+
+            <h3 style={globalStyles.platilloNombre}>
+              {opcion.etiqueta} ({opcion.subtitulo})
+            </h3>
+
+            <div style={globalStyles.platilloPie}>
+              <span style={globalStyles.platilloPrecio}>
+                {formatearPesos(precioTotalOrden)}
+              </span>
+
+              <button
+                type="button"
+                aria-label={`Agregar ${opcion.etiqueta}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAgregarOrdenRapida?.(opcion);
+                }}
+                style={globalStyles.botonAgregarCircular}
+              >
+                +
+              </button>
+            </div>
+          </div>
+        );
+      })}
+
       {platillos.map((platillo) => (
         <div
           key={platillo.PlatilloID}
           role="button"
           tabIndex={0}
-          onClick={() => onSeleccionarPlatillo?.(platillo)}
+          onClick={() => onSeleccionarPlatillo(platillo)}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              onSeleccionarPlatillo?.(platillo);
+              onSeleccionarPlatillo(platillo);
             }
           }}
           style={globalStyles.platilloCard}
         >
-          {/* Contenedor amarillo listo para imagen */}
-          <div style={globalStyles.platilloImagenPlaceholder}>
-            {/* Cuando agregues URLs de imagen al menú, descomenta esto:
-            {platillo.ImagenUrl && (
-              <img
-                src={platillo.ImagenUrl}
-                alt={platillo.Name}
-                style={globalStyles.platilloImagen}
-              />
-            )} */}
-          </div>
+          <div style={globalStyles.platilloImagenPlaceholder} />
 
-          <p style={globalStyles.platilloNombre}>{platillo.Name}</p>
+          <h3 style={globalStyles.platilloNombre}>{platillo.Name}</h3>
 
           <div style={globalStyles.platilloPie}>
             <span style={globalStyles.platilloPrecio}>
-              {formatearPrecio(platillo.PrecioActual)}
+              {formatearPesos(platillo.PrecioActual)}
             </span>
 
             <button
@@ -67,7 +115,7 @@ export function CatalogoPlatillos({
               aria-label={`Agregar ${platillo.Name}`}
               onClick={(e) => {
                 e.stopPropagation();
-                (onAgregarRapido ?? onSeleccionarPlatillo)?.(platillo);
+                onAgregarRapido(platillo);
               }}
               style={globalStyles.botonAgregarCircular}
             >
