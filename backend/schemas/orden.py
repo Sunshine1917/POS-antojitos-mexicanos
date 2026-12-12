@@ -29,6 +29,7 @@ class OrdenRespuesta(BaseModel): #Modelo de respuesta
 
 # Clases para generar la Comanda
 class ModificadoresItem(BaseModel):
+     ModificadorID: int
      NombreModificador: str
      Cantidad: int #Se tomo la decisión de que cantidad siempre valga uno
 

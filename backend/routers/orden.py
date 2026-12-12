@@ -1,5 +1,9 @@
-from errores import (ErrorIdNoEncontrado, ErrorPadreInexistente, 
-                     ErrorEstadoOrdenInvalido, ErrorTotalOrdenInvalida,)
+from errores import (
+    ErrorIdNoEncontrado,
+    ErrorPadreInexistente,
+    ErrorEstadoOrdenInvalido,
+    ErrorTotalOrdenInvalida,
+)
 from schemas.orden import (
     Orden,
     Pedido,
@@ -19,7 +23,8 @@ from servicios.orden_servicios import (
     guardar_contenido_orden,
     actualizar_orden,
     listar_ordenes_abiertas,
-    cobrar_orden)
+    cobrar_orden,
+)
 from fastapi import APIRouter, HTTPException, Depends
 from typing import Annotated
 from db import get_db
@@ -33,6 +38,7 @@ router = APIRouter(
 
 
 # END POINTS
+
 
 # ======= POST =======
 @router.post("", response_model=OrdenRespuesta, status_code=201)
@@ -77,17 +83,18 @@ def crear_pedido(comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_d
         if not exito:
             cursor.connection.rollback()
 
-@router.post("/{orden_id}/cobrar", response_model= OrdenRespuesta, status_code= 200)
+
+@router.post("/{orden_id}/cobrar", response_model=OrdenRespuesta, status_code=200)
 def cobrar_pedido(
     orden_id: int,
     cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
 ):
     exito = False
     try:
-        precio_total = cobrar_orden(cursor,orden_id)
+        precio_total = cobrar_orden(cursor, orden_id)
         cursor.connection.commit()
         exito = True
-        return{
+        return {
             "Message": "Orden cobrada exitosamente",
             "OrdenID": orden_id,
             "Total": precio_total,
@@ -99,7 +106,7 @@ def cobrar_pedido(
     except HTTPException as e:
         raise e
     except sqlite3.Error as e:
-        raise HTTPException(status_code= 500, detail= f"Error en la base de datos: {e}")
+        raise HTTPException(status_code=500, detail=f"Error en la base de datos: {e}")
     except Exception as e:
         print(f"Ocurrio un error imprevisto: {e}")
         raise HTTPException(status_code=500, detail="Error interno del servidor")
@@ -107,7 +114,9 @@ def cobrar_pedido(
         if not exito:
             cursor.connection.rollback()
 
+
 # ======= GET'S=======
+
 
 @router.get("/{orden_id}/comanda", response_model=ComandaRespuesta, status_code=200)
 def generar_comanda(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
@@ -175,25 +184,33 @@ def generar_ticket(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_
         print(f"Ocurrio un error imprevisto: {e}")
         raise HTTPException(status_code=500, detail="Error interno del servidor")
 
-@router.get("", response_model= list[OrdenAbiertaRespuesta], status_code= 200)
-def devolver_ordenes_abiertas(cursor: Annotated[sqlite3.Cursor, Depends(get_db)],):
+
+@router.get("", response_model=list[OrdenAbiertaRespuesta], status_code=200)
+def devolver_ordenes_abiertas(
+    cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+):
     return listar_ordenes_abiertas(cursor)
 
     # ======= PUT =======
 
-@router.put("/{orden_id}", response_model= OrdenRespuesta, status_code=200)
-def editar_pedido(orden_id: int, comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_db)],):
+
+@router.put("/{orden_id}", response_model=OrdenRespuesta, status_code=200)
+def editar_pedido(
+    orden_id: int,
+    comanda: Orden,
+    cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+):
     exito = False
     try:
         precio_total = actualizar_orden(cursor, orden_id, comanda)
         cursor.connection.commit()
         exito = True
-        return{
+        return {
             "Message": "Orden actualizada exitosamente",
             "OrdenID": orden_id,
             "Total": precio_total,
         }
-    except ErrorIdNoEncontrado as e:        
+    except ErrorIdNoEncontrado as e:
         if e.tipo_articulo == "Orden":
             raise HTTPException(status_code=404, detail=e.mensaje)
         raise HTTPException(status_code=422, detail=str(e))
@@ -205,6 +222,51 @@ def editar_pedido(orden_id: int, comanda: Orden, cursor: Annotated[sqlite3.Curso
         raise e
     except sqlite3.Error as e:
         raise HTTPException(status_code=500, detail=f"Error en la base de datos{e}")
+    except Exception as e:
+        print(f"Ocurrio un error imprevisto: {e}")
+        raise HTTPException(status_code=500, detail="Error interno del servidor")
+    finally:
+        if not exito:
+            cursor.connection.rollback()
+
+    # ======= DELETE =======
+@router.delete("/{orden_id}", response_model=OrdenRespuesta, status_code=200)
+def cancelar_pedido(
+    orden_id: int,
+    cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+):
+    exito = False
+    try:
+        cursor.execute(
+            "SELECT Estado, Total FROM ORDEN WHERE OrdenID = ?;", (orden_id,)
+        )
+        row = cursor.fetchone()
+        if row is None:
+            raise ErrorIdNoEncontrado(
+                "Orden", orden_id, "La orden solicitada no existe"
+            )
+        if row["Estado"] != "ABIERTA":
+            raise ErrorEstadoOrdenInvalido(
+                f"No se puede cancelar una orden en estado {row['Estado']}"
+            )
+
+        cursor.execute(
+            "UPDATE ORDEN SET Estado = 'CANCELADA' WHERE OrdenID = ?;",
+            (orden_id,),
+        )
+        cursor.connection.commit()
+        exito = True
+        return {
+            "Message": "Orden cancelada exitosamente",
+            "OrdenID": orden_id,
+            "Total": row["Total"],
+        }
+    except ErrorIdNoEncontrado as e:
+        raise HTTPException(status_code=404, detail=e.mensaje)
+    except ErrorEstadoOrdenInvalido as e:
+        raise HTTPException(status_code=409, detail=e.mensaje)
+    except sqlite3.Error as e:
+        raise HTTPException(status_code=500, detail=f"Error en la base de datos: {e}")
     except Exception as e:
         print(f"Ocurrio un error imprevisto: {e}")
         raise HTTPException(status_code=500, detail="Error interno del servidor")
