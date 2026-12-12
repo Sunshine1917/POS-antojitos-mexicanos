@@ -7,6 +7,7 @@ import {
   type ModificadorSeleccionado,
 } from "../utils/comandaCalculos";
 import { globalStyles } from "../styles/global-styles";
+import { obtenerImagenPlatillo } from "../utils/imagenesMenu";
 
 interface ModalPersonalizarPlatilloProps {
   abierto: boolean;
@@ -34,6 +35,23 @@ function formatearEtiquetaPrecioExtra(extra: number): string {
   if (extra > 0) return ` (+${formatearPesos(extra)})`;
   if (extra < 0) return ` (-${formatearPesos(Math.abs(extra))})`;
   return "";
+}
+
+function esPlatilloBebida(platillo: PlatilloMenu): boolean {
+  const nombre = platillo.Name.toLowerCase();
+  return (
+    nombre.includes("refresco") ||
+    nombre.includes("boing") ||
+    nombre.includes("agua") ||
+    nombre.includes("café") ||
+    nombre.includes("cafe") ||
+    nombre.includes("jugo")
+  );
+}
+
+function esSoloCantidad(platillo: PlatilloMenu): boolean{
+  const nombre = platillo.Name.toLowerCase();
+  return nombre.includes("semilla")
 }
 
 export function ModalPersonalizarPlatillo({
@@ -67,9 +85,19 @@ export function ModalPersonalizarPlatillo({
   }
 
   const precioBase = Number(platillo.PrecioActual);
+  const esBebida = esPlatilloBebida(platillo);
+  const soloCantidad = esSoloCantidad(platillo);
+  const ocultarExtrasYNotas = esBebida || soloCantidad
   const modificadoresFiltrados = filtrarModificadoresPorPlatillo(
     platillo,
     modificadoresDisponibles,
+  );
+
+  // Obtiene la imagen actual tomando en cuenta los modificadores seleccionados
+  const nombresModificadores = modificadoresSeleccionados.map((m) => m.Name);
+  const imagenActual = obtenerImagenPlatillo(
+    platillo.Name,
+    nombresModificadores,
   );
 
   function alternarModificador(mod: ModificadorCatalogo) {
@@ -78,14 +106,19 @@ export function ModalPersonalizarPlatillo({
       if (existe) {
         return prev.filter((m) => m.ModificadorID !== mod.ModificadorID);
       }
-      return [
-        ...prev,
-        {
-          ModificadorID: mod.ModificadorID,
-          Name: mod.Name,
-          PrecioExtra: Number(mod.PrecioExtra),
-        },
-      ];
+
+      const nuevoMod: ModificadorSeleccionado = {
+        ModificadorID: mod.ModificadorID,
+        Name: mod.Name,
+        PrecioExtra: Number(mod.PrecioExtra),
+      };
+
+      // En bebidas solo se permite un sabor a la vez (cambia al tocar otro)
+      if (esBebida) {
+        return [nuevoMod];
+      }
+
+      return [...prev, nuevoMod];
     });
   }
 
@@ -169,9 +202,9 @@ export function ModalPersonalizarPlatillo({
       NombrePlatillo: platillo!.Name,
       PrecioBase: precioBase,
       Cantidad: cantidad,
-      Modificadores: modificadoresSeleccionados,
-      Notas: notas.trim(),
-      Contiene: contiene,
+      Modificadores: soloCantidad ? [] : modificadoresSeleccionados,
+      Notas: ocultarExtrasYNotas ? "" : notas.trim(),
+      Contiene: ocultarExtrasYNotas ? [] : contiene,
     });
     onCerrar();
   }
@@ -204,6 +237,23 @@ export function ModalPersonalizarPlatillo({
           </button>
         </div>
 
+        {/* Vista previa de imagen (se actualiza al elegir sabor) */}
+        {esBebida && (
+          <div style={globalStyles.modalVistaPreviaImagenCaja}>
+            {imagenActual && (
+              <img
+                src={imagenActual}
+                alt={
+                  nombresModificadores.length > 0
+                    ? `${platillo.Name} - ${nombresModificadores.join(", ")}`
+                    : platillo.Name
+                }
+                style={globalStyles.modalVistaPreviaImagen}
+              />
+            )}
+          </div>
+        )}
+
         {/* Selector de Cantidad */}
         <div style={globalStyles.modalFilaCantidadPrincipal}>
           <span style={globalStyles.modalItemNombre}>Cantidad</span>
@@ -228,10 +278,12 @@ export function ModalPersonalizarPlatillo({
           </div>
         </div>
 
-        {/* Modificadores del platillo principal */}
+        {/* Modificadores del platillo principal (o Sabores si es bebida) */}
         {modificadoresFiltrados.length > 0 && (
           <div>
-            <p style={globalStyles.modalSeccionEtiqueta}>Salsas y extras</p>
+            <p style={globalStyles.modalSeccionEtiqueta}>
+              {esBebida ? "Sabor" : "Salsas y extras"}
+            </p>
             <div style={globalStyles.modalChipsContenedor}>
               {modificadoresFiltrados.map((mod) => {
                 const activo = modificadoresSeleccionados.some(
@@ -258,124 +310,128 @@ export function ModalPersonalizarPlatillo({
           </div>
         )}
 
-        {/* Platillos Anidados (Contiene) con sus propios modificadores */}
-        <div>
-          <p style={globalStyles.modalSeccionEtiqueta}>
-            Agregar contenido extra (opcional)
-          </p>
-          <div style={globalStyles.modalFilaSelectorSubplatillo}>
-            <select
-              value={subPlatilloIdSeleccionado}
-              onChange={(e) => setSubPlatilloIdSeleccionado(e.target.value)}
-              style={globalStyles.modalSelectSubplatillo}
-            >
-              <option value="">Selecciona platillo incluido...</option>
-              {catalogoPlatillos.map((p) => (
-                <option key={p.PlatilloID} value={p.PlatilloID}>
-                  {p.Name} (+{formatearPesos(Number(p.PrecioActual))})
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={agregarSubPlatillo}
-              disabled={!subPlatilloIdSeleccionado}
-              style={
-                subPlatilloIdSeleccionado
-                  ? globalStyles.modalBotonAnadirSub
-                  : globalStyles.modalBotonAnadirSubDeshabilitado
-              }
-            >
-              + Añadir
-            </button>
+        {/* Platillos Anidados (Contiene) - oculto en bebidas */}
+        {!ocultarExtrasYNotas && (
+          <div>
+            <p style={globalStyles.modalSeccionEtiqueta}>
+              Agregar contenido extra (opcional)
+            </p>
+            <div style={globalStyles.modalFilaSelectorSubplatillo}>
+              <select
+                value={subPlatilloIdSeleccionado}
+                onChange={(e) => setSubPlatilloIdSeleccionado(e.target.value)}
+                style={globalStyles.modalSelectSubplatillo}
+              >
+                <option value="">Selecciona platillo incluido...</option>
+                {catalogoPlatillos.map((p) => (
+                  <option key={p.PlatilloID} value={p.PlatilloID}>
+                    {p.Name} (+{formatearPesos(Number(p.PrecioActual))})
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={agregarSubPlatillo}
+                disabled={!subPlatilloIdSeleccionado}
+                style={
+                  subPlatilloIdSeleccionado
+                    ? globalStyles.modalBotonAnadirSub
+                    : globalStyles.modalBotonAnadirSubDeshabilitado
+                }
+              >
+                + Añadir
+              </button>
+            </div>
+
+            {contiene.length > 0 && (
+              <ul style={globalStyles.modalListaSubplatillos}>
+                {contiene.map((sub, idx) => {
+                  const catalogoSub = catalogoPlatillos.find(
+                    (p) => p.PlatilloID === sub.PlatilloID,
+                  );
+                  const modsPermitidosSub = filtrarModificadoresPorPlatillo(
+                    catalogoSub,
+                    modificadoresDisponibles,
+                  );
+                  const totalSub = calcularTotalLinea(sub);
+
+                  return (
+                    <li
+                      key={sub.comandaID}
+                      style={globalStyles.modalRenglonSubplatilloColumna}
+                    >
+                      <div style={globalStyles.modalSubplatilloCabecera}>
+                        <span>
+                          <strong>{sub.Cantidad}x</strong> {sub.NombrePlatillo} (
+                          {formatearPesos(totalSub)})
+                        </span>
+                        <div style={globalStyles.modalControlesCantidad}>
+                          <button
+                            type="button"
+                            onClick={() => cambiarCantidadSubPlatillo(idx, -1)}
+                            style={globalStyles.modalBotonMenos}
+                          >
+                            −
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => cambiarCantidadSubPlatillo(idx, 1)}
+                            style={globalStyles.modalBotonMas}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </div>
+
+                      {modsPermitidosSub.length > 0 && (
+                        <div style={globalStyles.modalChipsContenedor}>
+                          {modsPermitidosSub.map((mod) => {
+                            const activo = sub.Modificadores.some(
+                              (m) => m.ModificadorID === mod.ModificadorID,
+                            );
+                            const extra = Number(mod.PrecioExtra);
+                            return (
+                              <button
+                                key={mod.ModificadorID}
+                                type="button"
+                                onClick={() =>
+                                  alternarModificadorSubPlatillo(idx, mod)
+                                }
+                                style={
+                                  activo
+                                    ? globalStyles.modalChipSubModificadorActivo
+                                    : globalStyles.modalChipSubModificador
+                                }
+                              >
+                                {mod.Name}
+                                {formatearEtiquetaPrecioExtra(extra)}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
           </div>
+        )}
 
-          {contiene.length > 0 && (
-            <ul style={globalStyles.modalListaSubplatillos}>
-              {contiene.map((sub, idx) => {
-                const catalogoSub = catalogoPlatillos.find(
-                  (p) => p.PlatilloID === sub.PlatilloID,
-                );
-                const modsPermitidosSub = filtrarModificadoresPorPlatillo(
-                  catalogoSub,
-                  modificadoresDisponibles,
-                );
-                const totalSub = calcularTotalLinea(sub);
-
-                return (
-                  <li
-                    key={sub.comandaID}
-                    style={globalStyles.modalRenglonSubplatilloColumna}
-                  >
-                    <div style={globalStyles.modalSubplatilloCabecera}>
-                      <span>
-                        <strong>{sub.Cantidad}x</strong> {sub.NombrePlatillo} (
-                        {formatearPesos(totalSub)})
-                      </span>
-                      <div style={globalStyles.modalControlesCantidad}>
-                        <button
-                          type="button"
-                          onClick={() => cambiarCantidadSubPlatillo(idx, -1)}
-                          style={globalStyles.modalBotonMenos}
-                        >
-                          −
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => cambiarCantidadSubPlatillo(idx, 1)}
-                          style={globalStyles.modalBotonMas}
-                        >
-                          +
-                        </button>
-                      </div>
-                    </div>
-
-                    {modsPermitidosSub.length > 0 && (
-                      <div style={globalStyles.modalChipsContenedor}>
-                        {modsPermitidosSub.map((mod) => {
-                          const activo = sub.Modificadores.some(
-                            (m) => m.ModificadorID === mod.ModificadorID,
-                          );
-                          const extra = Number(mod.PrecioExtra);
-                          return (
-                            <button
-                              key={mod.ModificadorID}
-                              type="button"
-                              onClick={() =>
-                                alternarModificadorSubPlatillo(idx, mod)
-                              }
-                              style={
-                                activo
-                                  ? globalStyles.modalChipSubModificadorActivo
-                                  : globalStyles.modalChipSubModificador
-                              }
-                            >
-                              {mod.Name}
-                              {formatearEtiquetaPrecioExtra(extra)}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
-
-        {/* Notas Especiales */}
-        <label htmlFor="notas-platillo" style={globalStyles.modalLabelCliente}>
-          Notas para cocina
-          <input
-            id="notas-platillo"
-            type="text"
-            value={notas}
-            onChange={(e) => setNotas(e.target.value)}
-            placeholder="Ej. Bien dorada, sin cebolla, salsa aparte..."
-            style={globalStyles.modalInputCliente}
-          />
-        </label>
+        {/* Notas Especiales - oculto en bebidas */}
+        {!ocultarExtrasYNotas && (
+          <label htmlFor="notas-platillo" style={globalStyles.modalLabelCliente}>
+            Notas para cocina
+            <input
+              id="notas-platillo"
+              type="text"
+              value={notas}
+              onChange={(e) => setNotas(e.target.value)}
+              placeholder="Ej. Bien dorada, sin cebolla, salsa aparte..."
+              style={globalStyles.modalInputCliente}
+            />
+          </label>
+        )}
 
         {/* Pie con Total y Botón Confirmar */}
         <div style={globalStyles.modalFormulario}>

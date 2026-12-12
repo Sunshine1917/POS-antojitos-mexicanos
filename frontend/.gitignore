@@ -23,3 +23,7 @@ dist-ssr
 *.sln
 *.sw?
 public/logo.svg
+
+# Assets y configuracion privada del menu
+src/assets/menu_imagenes/
+src/utils/imagenesMenu.ts

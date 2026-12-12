@@ -263,21 +263,45 @@ export const globalStyles = {
 
   platilloImagenPlaceholder: {
     width: "100%",
-    height: "92px",
+    height: "130px",
     borderRadius: "12px",
     backgroundColor: Colors.brandAccent,
     overflow: "hidden",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",
+    padding: "4px",
+    boxSizing: "border-box",
   },
 
   platilloImagen: {
     width: "100%",
     height: "100%",
-    objectFit: "cover",
+    maxWidth: "100%",
+    maxHeight: "100%",
+    objectFit: "contain",
+    display: "block",
   },
 
+  modalVistaPreviaImagenCaja: {
+    width: "120px",
+    height: "120px",
+    margin: "0 auto",
+    borderRadius: "16px",
+    backgroundColor: Colors.brandAccent,
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    padding: "8px",
+    boxSizing: "border-box",
+  },
+
+  modalVistaPreviaImagen: {
+    width: "100%",
+    height: "100%",
+    objectFit: "contain",
+  },
 
   platilloNombre: {
     fontSize: "12.5pt",

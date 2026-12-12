@@ -2,6 +2,7 @@ import { formatearPesos } from "../api/menu";
 import type { OrdenRapidaConfig } from "../config/accesosRapidos";
 import type { PlatilloMenu } from "../hooks/useMenu";
 import { globalStyles } from "../styles/global-styles";
+import { obtenerImagenPlatillo } from "../utils/imagenesMenu";
 
 interface CatalogoPlatillosProps {
   platillos: PlatilloMenu[];
@@ -45,6 +46,7 @@ export function CatalogoPlatillos({
       {tarjetasRapidas.map(({ opcion, platillo }) => {
         const precioTotalOrden =
           Number(platillo.PrecioActual) * opcion.cantidad;
+        const imagenSrc = obtenerImagenPlatillo(opcion.etiqueta);
 
         return (
           <div
@@ -60,7 +62,16 @@ export function CatalogoPlatillos({
             }}
             style={globalStyles.platilloCard}
           >
-            <div style={globalStyles.platilloImagenPlaceholder} />
+            <div style={globalStyles.platilloImagenPlaceholder}>
+              {imagenSrc && (
+                <img
+                  src={imagenSrc}
+                  alt={opcion.etiqueta}
+                  style={globalStyles.platilloImagen}
+                  loading="lazy"
+                />
+              )}
+            </div>
 
             <h3 style={globalStyles.platilloNombre}>
               {opcion.etiqueta} ({opcion.subtitulo})
@@ -87,43 +98,56 @@ export function CatalogoPlatillos({
         );
       })}
 
-      {platillos.map((platillo) => (
-        <div
-          key={platillo.PlatilloID}
-          role="button"
-          tabIndex={0}
-          onClick={() => onSeleccionarPlatillo(platillo)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              onSeleccionarPlatillo(platillo);
-            }
-          }}
-          style={globalStyles.platilloCard}
-        >
-          <div style={globalStyles.platilloImagenPlaceholder} />
+      {platillos.map((platillo) => {
+        const imagenSrc = obtenerImagenPlatillo(platillo.Name);
 
-          <h3 style={globalStyles.platilloNombre}>{platillo.Name}</h3>
+        return (
+          <div
+            key={platillo.PlatilloID}
+            role="button"
+            tabIndex={0}
+            onClick={() => onSeleccionarPlatillo(platillo)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" || e.key === " ") {
+                e.preventDefault();
+                onSeleccionarPlatillo(platillo);
+              }
+            }}
+            style={globalStyles.platilloCard}
+          >
+            <div style={globalStyles.platilloImagenPlaceholder}>
+              {imagenSrc && (
+                <img
+                  src={imagenSrc}
+                  alt={platillo.Name}
+                  style={globalStyles.platilloImagen}
+                  loading="lazy"
+                />
+              )}
+            </div>
 
-          <div style={globalStyles.platilloPie}>
-            <span style={globalStyles.platilloPrecio}>
-              {formatearPesos(platillo.PrecioActual)}
-            </span>
+            <h3 style={globalStyles.platilloNombre}>{platillo.Name}</h3>
 
-            <button
-              type="button"
-              aria-label={`Agregar ${platillo.Name}`}
-              onClick={(e) => {
-                e.stopPropagation();
-                onAgregarRapido(platillo);
-              }}
-              style={globalStyles.botonAgregarCircular}
-            >
-              +
-            </button>
+            <div style={globalStyles.platilloPie}>
+              <span style={globalStyles.platilloPrecio}>
+                {formatearPesos(platillo.PrecioActual)}
+              </span>
+
+              <button
+                type="button"
+                aria-label={`Agregar ${platillo.Name}`}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onAgregarRapido(platillo);
+                }}
+                style={globalStyles.botonAgregarCircular}
+              >
+                +
+              </button>
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }
