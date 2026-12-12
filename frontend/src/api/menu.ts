@@ -4,6 +4,7 @@ export interface PlatilloCatalogo{
     PlatilloID: number;
     Name: string;
     PrecioActual: number;
+    ModificadoresPermitidos?: number[];
     Activo: number;
 }
 

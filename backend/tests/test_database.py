@@ -38,6 +38,7 @@ def test_inicializar_db_crear_todas_las_tablas(db_conexion):
     tablas_esperadas = {
         "PLATILLO",
         "MODIFICADOR",
+        "PLATILLO_MODIFICADOR",
         "ORDEN",
         "ORDEN_DETALLADO",
         "ORDEN_DETALLE_MODIFICADOR",

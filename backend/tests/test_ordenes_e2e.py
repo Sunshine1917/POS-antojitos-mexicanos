@@ -285,7 +285,7 @@ def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
     assert raiz["Cantidad"] == 1
     assert raiz["Notas"] == "Bien dorada"
     assert raiz["Modificadores"] == [
-        {"NombreModificador": "Sin cebolla", "Cantidad": 1}
+        {"ModificadorID": 3, "NombreModificador": "Sin cebolla", "Cantidad": 1}
     ]
     assert "PrecioTotalPlatillo" not in raiz
 
@@ -295,8 +295,8 @@ def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
     assert hijo["Cantidad"] == 2
     assert hijo["Notas"] == "Sin salsa"
     assert hijo["Modificadores"] == [
-        {"NombreModificador": "Sabor: Queso Prueba", "Cantidad": 1},
-        {"NombreModificador": "Extra: Pollo", "Cantidad": 1},
+        {"ModificadorID": 1, "NombreModificador": "Sabor: Queso Prueba", "Cantidad": 1},
+        {"ModificadorID": 2, "NombreModificador": "Extra: Pollo", "Cantidad": 1},
     ]
     assert hijo["Contiene"] == []
 

@@ -12,6 +12,7 @@ def inicializar_db(ruta_db: Path = DB_PATH) -> None:
                 DROP TABLE IF EXISTS ORDEN_DETALLE_MODIFICADOR;
                 DROP TABLE IF EXISTS ORDEN_DETALLADO;
                 DROP TABLE IF EXISTS ORDEN;
+                DROP TABLE IF EXISTS PLATILLO_MODIFICADOR;
                 DROP TABLE IF EXISTS MODIFICADOR;
                 DROP TABLE IF EXISTS PLATILLO;
 
@@ -26,6 +27,12 @@ def inicializar_db(ruta_db: Path = DB_PATH) -> None:
                     ModificadorID INTEGER PRIMARY KEY,
                     Name TEXT NOT NULL,
                     PrecioExtra INTEGER NOT NULL
+                    );
+
+                CREATE TABLE PLATILLO_MODIFICADOR(
+                    PlatilloID INTEGER NOT NULL REFERENCES PLATILLO(PlatilloID),
+                    ModificadorID INTEGER NOT NULL REFERENCES MODIFICADOR(ModificadorID),
+                    PRIMARY KEY (PlatilloID, ModificadorID)
                     );
         
                 CREATE TABLE ORDEN(

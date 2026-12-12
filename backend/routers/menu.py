@@ -14,7 +14,23 @@ router = APIRouter(
 def get_menu(cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
     try:
         cursor.execute("SELECT PlatilloID, Name, PrecioActual, Activo FROM PLATILLO;")
-        return cursor.fetchall()
+        platillos = [dict(row) for row in cursor.fetchall()]
+
+        cursor.execute("SELECT PlatilloID, ModificadorID FROM PLATILLO_MODIFICADOR;")
+        relaciones = cursor.fetchall()
+
+        mapa_modificadores: dict[int, list[int]] = {}
+        for rel in relaciones:
+            pid = rel["PlatilloID"]
+            mid = rel["ModificadorID"]
+            mapa_modificadores.setdefault(pid, []).append(mid)
+
+        for platillo in platillos:
+            platillo["ModificadoresPermitidos"] = mapa_modificadores.get(
+                platillo["PlatilloID"], []
+            )
+
+        return platillos
     except sqlite3.Error:
         raise HTTPException(status_code=500, detail="Error al consultar base de datos")
 

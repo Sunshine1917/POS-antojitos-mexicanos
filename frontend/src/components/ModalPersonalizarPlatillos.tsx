@@ -17,18 +17,23 @@ interface ModalPersonalizarPlatilloProps {
   onConfirmar: (item: Omit<ItemComanda, "comandaID">) => void;
 }
 
-function esModificadorPermitido(
-  nombrePlatillo: string,
-  nombreModificador: string,
-): boolean {
-  const platilloLower = nombrePlatillo.toLowerCase();
-  const modLower = nombreModificador.toLowerCase();
-
-  if (modLower.startsWith("sabor:")) {
-    return platilloLower.includes("taco");
+function filtrarModificadoresPorPlatillo(
+  platillo: PlatilloMenu | undefined,
+  modificadoresDisponibles: ModificadorCatalogo[],
+): ModificadorCatalogo[] {
+  if (!platillo?.ModificadoresPermitidos) {
+    return [];
   }
+  const permitidosSet = new Set(platillo.ModificadoresPermitidos);
+  return modificadoresDisponibles.filter((mod) =>
+    permitidosSet.has(mod.ModificadorID),
+  );
+}
 
-  return true;
+function formatearEtiquetaPrecioExtra(extra: number): string {
+  if (extra > 0) return ` (+${formatearPesos(extra)})`;
+  if (extra < 0) return ` (-${formatearPesos(Math.abs(extra))})`;
+  return "";
 }
 
 export function ModalPersonalizarPlatillo({
@@ -62,8 +67,9 @@ export function ModalPersonalizarPlatillo({
   }
 
   const precioBase = Number(platillo.PrecioActual);
-  const modificadoresFiltrados = modificadoresDisponibles.filter((mod) =>
-    esModificadorPermitido(platillo.Name, mod.Name),
+  const modificadoresFiltrados = filtrarModificadoresPorPlatillo(
+    platillo,
+    modificadoresDisponibles,
   );
 
   function alternarModificador(mod: ModificadorCatalogo) {
@@ -244,7 +250,7 @@ export function ModalPersonalizarPlatillo({
                     }
                   >
                     {mod.Name}
-                    {extra > 0 ? ` (+${formatearPesos(extra)})` : ""}
+                    {formatearEtiquetaPrecioExtra(extra)}
                   </button>
                 );
               })}
@@ -287,8 +293,12 @@ export function ModalPersonalizarPlatillo({
           {contiene.length > 0 && (
             <ul style={globalStyles.modalListaSubplatillos}>
               {contiene.map((sub, idx) => {
-                const modsPermitidosSub = modificadoresDisponibles.filter((m) =>
-                  esModificadorPermitido(sub.NombrePlatillo, m.Name),
+                const catalogoSub = catalogoPlatillos.find(
+                  (p) => p.PlatilloID === sub.PlatilloID,
+                );
+                const modsPermitidosSub = filtrarModificadoresPorPlatillo(
+                  catalogoSub,
+                  modificadoresDisponibles,
                 );
                 const totalSub = calcularTotalLinea(sub);
 
@@ -341,7 +351,7 @@ export function ModalPersonalizarPlatillo({
                               }
                             >
                               {mod.Name}
-                              {extra > 0 ? ` (+${formatearPesos(extra)})` : ""}
+                              {formatearEtiquetaPrecioExtra(extra)}
                             </button>
                           );
                         })}
