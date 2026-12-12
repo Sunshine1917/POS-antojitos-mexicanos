@@ -1,5 +1,8 @@
-import { useState } from "react";
-import { CarruselCategorias, type CategoriaMenu } from "../components/CarruselCategorias";
+import { useEffect, useState } from "react";
+import {
+  CarruselCategorias,
+  type CategoriaMenu,
+} from "../components/CarruselCategorias";
 import { useMenu, type PlatilloMenu } from "../hooks/useMenu";
 import { filtrarPlatillos } from "../utils/filtrarPlatillo";
 import { BuscarPlatillos } from "../components/BuscadorPlatillos";
@@ -8,161 +11,219 @@ import { CatalogoPlatillos } from "../components/CatalogoPlatillos";
 import { useComanda } from "../hooks/useComanda";
 import { BarraOrdenActiva } from "../components/BarrraOrdenActiva";
 import { ModalResumenOrden } from "../components/ModalResumenOrden";
-import { crearOrden, mapearPedido } from "../api/ordenes";
+import {
+  crearOrden,
+  editarOrden,
+  mapearPedido,
+  type ComandaDetalle,
+} from "../api/ordenes";
 import { ModalPersonalizarPlatillo } from "../components/ModalPersonalizarPlatillos";
+import { globalStyles } from "../styles/global-styles";
 
-export function VistaPlatillos() {
-    const [categoriaActiva, setCategoriaActiva] = useState<CategoriaMenu>("Todos");
-    const [busqueda, setBusqueda] = useState("");
+interface VistaPlatillosProps {
+  ordenEditando?: ComandaDetalle | null;
+  onCancelarEdicion?: () => void;
+  onEdicionGuardada?: () => void;
+}
 
-    const [modalResumenAbierto, setModalResumenAbierto] = useState(false);
-    const [nombreCliente, setNombreCliente] = useState("");
-    const [enviandoOrden, setEnviandoOrden] = useState(false);
-    const [errorEnvioOrden, setErrorEnvioOrden] = useState<string | null>(null);
-    const [mensajeExito, setMensajeExito] = useState<string | null>(null);
-    const [platilloPersonalizando, setPlatilloPersonalizando] = useState<PlatilloMenu | null>(null);
+export function VistaPlatillos({
+  ordenEditando = null,
+  onCancelarEdicion,
+  onEdicionGuardada,
+}: VistaPlatillosProps) {
+  const [categoriaActiva, setCategoriaActiva] = useState<CategoriaMenu>("Todos");
+  const [busqueda, setBusqueda] = useState("");
 
-    const {
-        platillos,
-        cargando: cargandoMenu,
-        error: errorMenu,
-        modificadores,
-    } = useMenu();
+  const [modalResumenAbierto, setModalResumenAbierto] = useState(false);
+  const [nombreCliente, setNombreCliente] = useState("");
+  const [enviandoOrden, setEnviandoOrden] = useState(false);
+  const [errorEnvioOrden, setErrorEnvioOrden] = useState<string | null>(null);
+  const [mensajeExito, setMensajeExito] = useState<string | null>(null);
+  const [platilloPersonalizando, setPlatilloPersonalizando] =
+    useState<PlatilloMenu | null>(null);
 
-    const {
-        items,
-        totalArticulos,
-        subtotal,
-        agregarRapido,
-        cambiarCantidad,
-        eliminarItem,
-        limpiarComanda,
-        agregarPersonalizado,
-    } = useComanda();
+  const {
+    platillos,
+    cargando: cargandoMenu,
+    error: errorMenu,
+    modificadores,
+  } = useMenu();
 
-    const platillosFiltrados = filtrarPlatillos(
-        platillos,
-        categoriaActiva,
-        busqueda,
-    );
+  const {
+    items,
+    totalArticulos,
+    subtotal,
+    agregarRapido,
+    cambiarCantidad,
+    eliminarItem,
+    limpiarComanda,
+    agregarPersonalizado,
+    cargarDesdeComanda,
+  } = useComanda();
 
-    async function manejarConfirmarOrden() {
-        setEnviandoOrden(true);
-        setErrorEnvioOrden(null);
-        try {
-            const respuesta = await crearOrden({
-                NombreCliente: nombreCliente.trim(),
-                Platillos: items.map(mapearPedido),
-            });
-
-            limpiarComanda();
-            setNombreCliente("");
-            setModalResumenAbierto(false);
-            setMensajeExito(
-                `Orden #${respuesta.OrdenID} creada (${respuesta.Message})`,
-            );
-        } catch (err) {
-            const mensaje =
-                err instanceof Error
-                    ? err.message
-                    : "No se pudo enviar la orden. Intenta de nuevo.";
-            setErrorEnvioOrden(mensaje);
-        } finally {
-            setEnviandoOrden(false);
-        }
+  useEffect(() => {
+    if (ordenEditando && platillos.length > 0) {
+      cargarDesdeComanda(ordenEditando, platillos);
+      setNombreCliente(ordenEditando.NombreCliente);
+      setMensajeExito(null);
     }
+  }, [ordenEditando, platillos]);
 
-    return (
-        <div>
-            <BuscarPlatillos
-                valor={busqueda}
-                onCambiar={(texto) => {
-                    setMensajeExito(null);
-                    setBusqueda(texto);
-                }}
-            />
+  const platillosFiltrados = filtrarPlatillos(
+    platillos,
+    categoriaActiva,
+    busqueda,
+  );
 
-            <CarruselCategorias
-                categoriaActiva={categoriaActiva}
-                onSeleccionar={setCategoriaActiva}
-            />
+  async function manejarConfirmarOrden() {
+    setEnviandoOrden(true);
+    setErrorEnvioOrden(null);
+    try {
+      const payload = {
+        NombreCliente: nombreCliente.trim(),
+        Platillos: items.map(mapearPedido),
+      };
 
-            {mensajeExito && (
-                <p
-                    role="status"
-                    style={{
-                        color: Colors.statusSuccess,
-                        fontWeight: "bold",
-                        marginTop: "12px",
-                    }}
-                >
-                    {mensajeExito}
-                </p>
-            )}
+      if (ordenEditando) {
+        await editarOrden(ordenEditando.OrdenID, payload);
+        limpiarComanda();
+        setNombreCliente("");
+        setModalResumenAbierto(false);
+        onEdicionGuardada?.();
+        return;
+      }
 
-            {cargandoMenu && (
-                <p role="status" style={{ color: Colors.textMuted, marginTop: "16px" }}>
-                    Cargando catálogo de platillos...
-                </p>
-            )}
+      const respuesta = await crearOrden(payload);
 
-            {!cargandoMenu && errorMenu && (
-                <p role="alert" style={{ color: Colors.brandPrimary, marginTop: "16px" }}>
-                    Error al cargar menú: {errorMenu}
-                </p>
-            )}
+      limpiarComanda();
+      setNombreCliente("");
+      setModalResumenAbierto(false);
+      setMensajeExito(
+        `Orden #${respuesta.OrdenID} creada (${respuesta.Message})`,
+      );
+    } catch (err) {
+      const mensaje =
+        err instanceof Error
+          ? err.message
+          : "No se pudo enviar la orden. Intenta de nuevo.";
+      setErrorEnvioOrden(mensaje);
+    } finally {
+      setEnviandoOrden(false);
+    }
+  }
 
-            {!cargandoMenu && !errorMenu && (
-                <CatalogoPlatillos
-                    platillos={platillosFiltrados}
-                    onSeleccionarPlatillo={(platillo: PlatilloMenu) =>{
-                        setMensajeExito(null);
-                        setPlatilloPersonalizando(platillo);
-                    }}
-                    onAgregarRapido={(platillo) => {
-                        setMensajeExito(null);
-                        agregarRapido(platillo);
-                    }}
-                />
-            )}
-
-            <BarraOrdenActiva
-                totalArticulos={totalArticulos}
-                subtotal={subtotal}
-                onAbrirResumen={() => {
-                    setErrorEnvioOrden(null);
-                    setModalResumenAbierto(true);
-                }}
-            />
-
-            <ModalPersonalizarPlatillo
-            abierto={platilloPersonalizando !== null}
-            platillo={platilloPersonalizando}
-            catalogoPlatillos={platillos}
-            modificadoresDisponibles={modificadores}
-            onCerrar={() => setPlatilloPersonalizando(null)}
-            onConfirmar={(platilloPersonalizado) => {
-                setMensajeExito(null);
-                agregarPersonalizado(platilloPersonalizado);
-            }}/>
-
-            <ModalResumenOrden
-                abierto={modalResumenAbierto}
-                platillo={items}
-                nombreCliente={nombreCliente}
-                subtotal={subtotal}
-                enviando={enviandoOrden}
-                errorEnvio={errorEnvioOrden}
-                onCambiarNombreCliente={setNombreCliente}
-                onCambiarCantidad={cambiarCantidad}
-                onEliminaPlatillo={eliminarItem}
-                onCerrar={() => {
-                    if (!enviandoOrden) {
-                        setModalResumenAbierto(false);
-                    }
-                }}
-                onConfirmarOrden={manejarConfirmarOrden}
-            />
+  return (
+    <div>
+      {ordenEditando && (
+        <div style={globalStyles.bannerEdicionActiva}>
+          <span>
+            Editando orden #{ordenEditando.OrdenID} (
+            {ordenEditando.NombreCliente})
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              limpiarComanda();
+              setNombreCliente("");
+              onCancelarEdicion?.();
+            }}
+            style={globalStyles.botonCancelarEdicion}
+          >
+            Cancelar
+          </button>
         </div>
-    );
+      )}
+
+      <BuscarPlatillos
+        valor={busqueda}
+        onCambiar={(texto) => {
+          setMensajeExito(null);
+          setBusqueda(texto);
+        }}
+      />
+
+      <CarruselCategorias
+        categoriaActiva={categoriaActiva}
+        onSeleccionar={setCategoriaActiva}
+      />
+
+      {mensajeExito && (
+        <p
+          role="status"
+          style={{
+            color: Colors.statusSuccess,
+            fontWeight: "bold",
+            marginTop: "12px",
+          }}
+        >
+          {mensajeExito}
+        </p>
+      )}
+
+      {cargandoMenu && (
+        <p role="status" style={{ color: Colors.textMuted, marginTop: "16px" }}>
+          Cargando catálogo de platillos...
+        </p>
+      )}
+
+      {!cargandoMenu && errorMenu && (
+        <p role="alert" style={{ color: Colors.brandPrimary, marginTop: "16px" }}>
+          Error al cargar menú: {errorMenu}
+        </p>
+      )}
+
+      {!cargandoMenu && !errorMenu && (
+        <CatalogoPlatillos
+          platillos={platillosFiltrados}
+          onSeleccionarPlatillo={(platillo: PlatilloMenu) => {
+            setMensajeExito(null);
+            setPlatilloPersonalizando(platillo);
+          }}
+          onAgregarRapido={(platillo) => {
+            setMensajeExito(null);
+            agregarRapido(platillo);
+          }}
+        />
+      )}
+
+      <BarraOrdenActiva
+        totalArticulos={totalArticulos}
+        subtotal={subtotal}
+        onAbrirResumen={() => {
+          setErrorEnvioOrden(null);
+          setModalResumenAbierto(true);
+        }}
+      />
+
+      <ModalPersonalizarPlatillo
+        abierto={platilloPersonalizando !== null}
+        platillo={platilloPersonalizando}
+        catalogoPlatillos={platillos}
+        modificadoresDisponibles={modificadores}
+        onCerrar={() => setPlatilloPersonalizando(null)}
+        onConfirmar={(platilloPersonalizado) => {
+          setMensajeExito(null);
+          agregarPersonalizado(platilloPersonalizado);
+        }}
+      />
+
+      <ModalResumenOrden
+        abierto={modalResumenAbierto}
+        platillo={items}
+        nombreCliente={nombreCliente}
+        subtotal={subtotal}
+        enviando={enviandoOrden}
+        errorEnvio={errorEnvioOrden}
+        onCambiarNombreCliente={setNombreCliente}
+        onCambiarCantidad={cambiarCantidad}
+        onEliminaPlatillo={eliminarItem}
+        onCerrar={() => {
+          if (!enviandoOrden) {
+            setModalResumenAbierto(false);
+          }
+        }}
+        onConfirmarOrden={manejarConfirmarOrden}
+      />
+    </div>
+  );
 }

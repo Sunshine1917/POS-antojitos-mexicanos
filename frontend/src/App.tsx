@@ -1,12 +1,31 @@
 import { useState } from "react";
-import { Colors } from "./constants/Colors";
+import type { ComandaDetalle } from "./api/ordenes";
 import { HeaderPOS } from "./components/HeaderPOS";
 import { NavInferiorPOS, type VistaPOS } from "./components/NavInferiorPOS";
+import { Colors } from "./constants/Colors";
 import { VistaOrdenesAbiertas } from "./views/VistaOrdenesAbiertas";
 import { VistaPlatillos } from "./views/VistaPlatillos";
 
 export function App() {
   const [vistaActiva, setVistaActiva] = useState<VistaPOS>("ordenes");
+  const [ordenEditando, setOrdenEditando] = useState<ComandaDetalle | null>(
+    null,
+  );
+
+  function iniciarNuevaOrden() {
+    setOrdenEditando(null);
+    setVistaActiva("platillos");
+  }
+
+  function iniciarEdicionOrden(comanda: ComandaDetalle) {
+    setOrdenEditando(comanda);
+    setVistaActiva("platillos");
+  }
+
+  function finalizarEdicion() {
+    setOrdenEditando(null);
+    setVistaActiva("ordenes");
+  }
 
   return (
     <div
@@ -18,24 +37,35 @@ export function App() {
     >
       <HeaderPOS
         subtitulo={
-          vistaActiva === "ordenes" ? "Ordenes abiertas" : "Platillos"
+          vistaActiva === "ordenes"
+            ? "Ordenes abiertas"
+            : ordenEditando
+              ? `Editando #${ordenEditando.OrdenID}`
+              : "Platillos"
         }
-        onNuevaOrden={() => setVistaActiva("platillos")}
+        onNuevaOrden={iniciarNuevaOrden}
       />
 
       <main
         style={{ maxWidth: "480px", margin: "0 auto", padding: "1.5rem 1rem" }}
       >
         {vistaActiva === "ordenes" ? (
-          <VistaOrdenesAbiertas />
+          <VistaOrdenesAbiertas onEditarOrden={iniciarEdicionOrden} />
         ) : (
-          <VistaPlatillos />
+          <VistaPlatillos
+            ordenEditando={ordenEditando}
+            onCancelarEdicion={finalizarEdicion}
+            onEdicionGuardada={finalizarEdicion}
+          />
         )}
       </main>
 
       <NavInferiorPOS
         vistaActiva={vistaActiva}
-        onCambiarVista={setVistaActiva}
+        onCambiarVista={(vista) => {
+          if (vista === "ordenes") setOrdenEditando(null);
+          setVistaActiva(vista);
+        }}
       />
     </div>
   );
