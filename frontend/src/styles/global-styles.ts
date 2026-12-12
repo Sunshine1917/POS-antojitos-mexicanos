@@ -769,4 +769,180 @@ export const globalStyles = {
     fontSize: "9.5pt",
     cursor: "pointer",
   },
+
+  // === Modales de Órdenes Abiertas ===
+
+  listaOrdenesGrid: {
+    display: "grid",
+    gap: "1rem",
+  },
+
+  tarjetaHeaderAcciones: {
+    display: "flex",
+    alignItems: "center",
+    gap: "10px",
+  },
+
+  botonEliminarOrden: {
+    width: "32px",
+    height: "32px",
+    borderRadius: "50%",
+    border: `1.5px solid ${Colors.brandPrimary}`,
+    backgroundColor: Colors.bgCard,
+    color: Colors.brandPrimary,
+    fontWeight: "bold",
+    fontSize: "12pt",
+    display: "flex",
+    alignItems: "center",
+    justifyContent: "center",
+    cursor: "pointer",
+    flexShrink: 0,
+  },
+
+  detalleArbolContenedor: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "10px",
+  },
+
+  detalleNodoTarjeta: {
+    padding: "12px",
+    borderRadius: "14px",
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgCard,
+    textAlign: "left",
+  },
+
+  detalleNodoFilaTitulo: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontWeight: "bold",
+    fontSize: "12.5pt",
+    color: Colors.textDark,
+  },
+
+  detalleNodoSubItem: {
+    fontSize: "10.5pt",
+    color: Colors.textMuted,
+    marginTop: "3px",
+    paddingLeft: "10px",
+  },
+
+  detalleNodoHijo: {
+    fontSize: "10.5pt",
+    color: Colors.textDark,
+    marginTop: "4px",
+    paddingLeft: "20px",
+    fontWeight: "bold",
+  },
+
+  detalleNodoHijoMod: {
+    fontSize: "10pt",
+    color: Colors.textMuted,
+    marginTop: "2px",
+    paddingLeft: "32px",
+  },
+
+  cobroCalculadoraCaja: {
+    display: "flex",
+    flexDirection: "column",
+    gap: "8px",
+    padding: "12px",
+    borderRadius: "14px",
+    border: `1.5px solid ${Colors.talaveraBlue}`,
+    backgroundColor: Colors.bgScreen,
+  },
+
+  cobroCambioFila: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: "12.5pt",
+    fontWeight: "bold",
+    color: Colors.statusSuccess,
+  },
+
+  bannerEdicionActiva: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    padding: "10px 14px",
+    marginBottom: "12px",
+    borderRadius: "14px",
+    border: `2px solid ${Colors.brandAccent}`,
+    backgroundColor: Colors.talaveraBlue,
+    color: Colors.textLight,
+    fontSize: "11.5pt",
+    fontWeight: "bold",
+  },
+
+  botonCancelarEdicion: {
+    border: "none",
+    borderRadius: "999px",
+    padding: "5px 12px",
+    backgroundColor: Colors.brandAccent,
+    color: Colors.textDark,
+    fontWeight: "bold",
+    fontSize: "10.5pt",
+    cursor: "pointer",
+  },
+
+  modalHeaderCentrado: {
+    display: "grid",
+    gridTemplateColumns: "36px 1fr 36px",
+    alignItems: "center",
+    borderBottom: `1.5px solid ${Colors.talaveraBlue}`,
+    paddingBottom: "12px",
+  },
+
+  modalHeaderCentroBloque: {
+    textAlign: "center",
+  },
+
+  modalFolioEtiqueta: {
+    fontSize: "10pt",
+    fontWeight: "bold",
+    letterSpacing: "0.06em",
+    color: Colors.textMuted,
+  },
+
+  modalTituloGrande: {
+    margin: "2px 0 0",
+    fontSize: "17pt",
+    fontWeight: "bold",
+    color: Colors.talaveraBlue,
+  },
+
+  modalHoraTexto: {
+    margin: "2px 0 0",
+    color: Colors.textMuted,
+    fontSize: "11pt",
+  },
+
+  modalBotonCerrarDerecha: {
+    border: "none",
+    backgroundColor: "transparent",
+    fontSize: "20pt",
+    lineHeight: 1,
+    cursor: "pointer",
+    color: Colors.textMuted,
+    padding: "4px 8px",
+    justifySelf: "end",
+  },
+
+  cobroFaltanteFila: {
+    display: "flex",
+    justifyContent: "space-between",
+    alignItems: "center",
+    fontSize: "12.5pt",
+    fontWeight: "bold",
+    color: Colors.brandPrimary,
+  },
+
+  modalTotalGrande: {
+    fontWeight: "bold",
+    fontSize: "15pt",
+    color: Colors.brandPrimary,
+  },
 } satisfies Record<string, CSSProperties>;
