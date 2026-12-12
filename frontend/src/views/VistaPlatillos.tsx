@@ -45,6 +45,8 @@ export function VistaPlatillos({
   const [mensajeExito, setMensajeExito] = useState<string | null>(null);
   const [platilloPersonalizando, setPlatilloPersonalizando] =
     useState<PlatilloMenu | null>(null);
+  const [cantidadInicialModal, setCantidadInicialModal] = useState(1);
+  const [tituloModalPersonalizar, setTituloModalPersonalizar] = useState<string | null>(null);
 
   const {
     platillos,
@@ -88,6 +90,16 @@ export function VistaPlatillos({
 
     setMensajeExito(null);
     agregarConCantidad(platilloEncontrado, opcion.cantidad);
+  }
+
+  function manejarSelecionarOrdenRapida(
+    platillo: PlatilloMenu,
+    opcion: OrdenRapidaConfig,
+  ) {
+    setMensajeExito(null);
+    setCantidadInicialModal(opcion.cantidad);
+    setTituloModalPersonalizar(`${opcion.etiqueta} (${opcion.subtitulo})`);
+    setPlatilloPersonalizando(platillo);
   }
 
   async function manejarConfirmarOrden() {
@@ -201,9 +213,12 @@ export function VistaPlatillos({
           platillos={platillosFiltrados}
           catalogoCompleto={platillos}
           ordenesRapidas={ordenesRapidasActivas}
+          onSeleccionarOrdenRapida={manejarSelecionarOrdenRapida}
           onAgregarOrdenRapida={manejarOrdenRapida}
           onSeleccionarPlatillo={(platillo: PlatilloMenu) => {
             setMensajeExito(null);
+            setCantidadInicialModal(1);
+            setTituloModalPersonalizar(null);
             setPlatilloPersonalizando(platillo);
           }}
           onAgregarRapido={(platillo) => {
@@ -225,9 +240,15 @@ export function VistaPlatillos({
       <ModalPersonalizarPlatillo
         abierto={platilloPersonalizando !== null}
         platillo={platilloPersonalizando}
+        cantidadInicial={cantidadInicialModal}
+        tituloPersonalizado={tituloModalPersonalizar}
         catalogoPlatillos={platillos}
         modificadoresDisponibles={modificadores}
-        onCerrar={() => setPlatilloPersonalizando(null)}
+        onCerrar={() => {
+          setPlatilloPersonalizando(null);
+          setCantidadInicialModal(1);
+          setTituloModalPersonalizar(null);
+        }}
         onConfirmar={(platilloPersonalizado) => {
           setMensajeExito(null);
           agregarPersonalizado(platilloPersonalizado);

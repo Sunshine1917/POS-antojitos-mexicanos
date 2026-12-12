@@ -9,9 +9,11 @@ import {
 import { globalStyles } from "../styles/global-styles";
 import { obtenerImagenPlatillo } from "../utils/imagenesMenu";
 
-interface ModalPersonalizarPlatilloProps {
+interface Props {
   abierto: boolean;
   platillo: PlatilloMenu | null;
+  cantidadInicial?: number;
+  tituloPersonalizado ?: string | null;
   catalogoPlatillos: PlatilloMenu[];
   modificadoresDisponibles: ModificadorCatalogo[];
   onCerrar: () => void;
@@ -57,11 +59,13 @@ function esSoloCantidad(platillo: PlatilloMenu): boolean{
 export function ModalPersonalizarPlatillo({
   abierto,
   platillo,
+  cantidadInicial = 1,
+  tituloPersonalizado = null,
   catalogoPlatillos,
   modificadoresDisponibles,
   onCerrar,
   onConfirmar,
-}: ModalPersonalizarPlatilloProps) {
+}: Props) {
   const [cantidad, setCantidad] = useState(1);
   const [modificadoresSeleccionados, setModificadoresSeleccionados] = useState<
     ModificadorSeleccionado[]
@@ -72,13 +76,13 @@ export function ModalPersonalizarPlatillo({
 
   useEffect(() => {
     if (abierto && platillo) {
-      setCantidad(1);
+      setCantidad(cantidadInicial);
       setModificadoresSeleccionados([]);
       setNotas("");
       setContiene([]);
       setSubPlatilloIdSeleccionado("");
     }
-  }, [abierto, platillo]);
+  }, [abierto, platillo, cantidadInicial]);
 
   if (!abierto || !platillo) {
     return null;
@@ -221,7 +225,7 @@ export function ModalPersonalizarPlatillo({
         <div style={globalStyles.modalHeader}>
           <div>
             <h2 id="titulo-personalizar" style={globalStyles.modalTitulo}>
-              {platillo.Name}
+              {tituloPersonalizado ?? platillo.Name}
             </h2>
             <p style={globalStyles.modalSubtituloPrecio}>
               Precio base: {formatearPesos(precioBase)}

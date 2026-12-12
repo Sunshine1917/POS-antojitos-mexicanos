@@ -4,10 +4,14 @@ import type { PlatilloMenu } from "../hooks/useMenu";
 import { globalStyles } from "../styles/global-styles";
 import { obtenerImagenPlatillo } from "../utils/imagenesMenu";
 
-interface CatalogoPlatillosProps {
+interface Props {
   platillos: PlatilloMenu[];
   catalogoCompleto: PlatilloMenu[];
   ordenesRapidas?: OrdenRapidaConfig[];
+  onSeleccionarOrdenRapida?: (
+    platillo: PlatilloMenu,
+    opcion: OrdenRapidaConfig,
+  ) => void;
   onAgregarOrdenRapida?: (opcion: OrdenRapidaConfig) => void;
   onSeleccionarPlatillo: (platillo: PlatilloMenu) => void;
   onAgregarRapido: (platillo: PlatilloMenu) => void;
@@ -17,10 +21,11 @@ export function CatalogoPlatillos({
   platillos,
   catalogoCompleto,
   ordenesRapidas = [],
+  onSeleccionarOrdenRapida,
   onAgregarOrdenRapida,
   onSeleccionarPlatillo,
   onAgregarRapido,
-}: CatalogoPlatillosProps) {
+}: Props) {
   const tarjetasRapidas = ordenesRapidas
     .map((opcion) => ({
       opcion,
@@ -53,11 +58,21 @@ export function CatalogoPlatillos({
             key={opcion.id}
             role="button"
             tabIndex={0}
-            onClick={() => onAgregarOrdenRapida?.(opcion)}
+            onClick={() => {
+              if (onSeleccionarOrdenRapida) {
+                onSeleccionarOrdenRapida(platillo, opcion);
+              } else {
+                onAgregarOrdenRapida?.(opcion);
+              }
+            }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
-                onAgregarOrdenRapida?.(opcion);
+                if (onSeleccionarOrdenRapida) {
+                  onSeleccionarOrdenRapida(platillo, opcion);
+                } else {
+                  onAgregarOrdenRapida?.(opcion);
+                }
               }
             }}
             style={globalStyles.platilloCard}
