@@ -26,4 +26,5 @@ public/logo.svg
 
 # Assets y configuracion privada del menu
 src/assets/menu_imagenes/
+src/assets/menu_imagenes_optimizadas.js
 src/utils/imagenesMenu.ts

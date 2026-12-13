@@ -13,7 +13,7 @@ interface Props {
   abierto: boolean;
   platillo: PlatilloMenu | null;
   cantidadInicial?: number;
-  tituloPersonalizado ?: string | null;
+  tituloPersonalizado?: string | null;
   catalogoPlatillos: PlatilloMenu[];
   modificadoresDisponibles: ModificadorCatalogo[];
   onCerrar: () => void;
@@ -51,9 +51,14 @@ function esPlatilloBebida(platillo: PlatilloMenu): boolean {
   );
 }
 
-function esSoloCantidad(platillo: PlatilloMenu): boolean{
+function esSoloCantidad(platillo: PlatilloMenu): boolean {
   const nombre = platillo.Name.toLowerCase();
   return nombre.includes("semilla")
+}
+
+function esTortaChalupa(platillo: PlatilloMenu): boolean {
+  const nombre = platillo.Name.toLowerCase();
+  return nombre.includes("torta") && nombre.includes("chalupa");
 }
 
 export function ModalPersonalizarPlatillo({
@@ -91,6 +96,12 @@ export function ModalPersonalizarPlatillo({
   const precioBase = Number(platillo.PrecioActual);
   const esBebida = esPlatilloBebida(platillo);
   const soloCantidad = esSoloCantidad(platillo);
+  const esTorta = esTortaChalupa(platillo);
+  const subPlatillosPermitidos =
+    esTorta ? catalogoPlatillos.filter((p) => {
+      const nombre = p.Name.toLowerCase();
+      return nombre.includes("taco") || nombre.includes("tostada");
+    }) : [];
   const ocultarExtrasYNotas = esBebida || soloCantidad
   const modificadoresFiltrados = filtrarModificadoresPorPlatillo(
     platillo,
@@ -164,13 +175,13 @@ export function ModalPersonalizarPlatillo({
         const nuevosMods = existe
           ? sub.Modificadores.filter((m) => m.ModificadorID !== mod.ModificadorID)
           : [
-              ...sub.Modificadores,
-              {
-                ModificadorID: mod.ModificadorID,
-                Name: mod.Name,
-                PrecioExtra: Number(mod.PrecioExtra),
-              },
-            ];
+            ...sub.Modificadores,
+            {
+              ModificadorID: mod.ModificadorID,
+              Name: mod.Name,
+              PrecioExtra: Number(mod.PrecioExtra),
+            },
+          ];
 
         return { ...sub, Modificadores: nuevosMods };
       }),
@@ -208,7 +219,7 @@ export function ModalPersonalizarPlatillo({
       Cantidad: cantidad,
       Modificadores: soloCantidad ? [] : modificadoresSeleccionados,
       Notas: ocultarExtrasYNotas ? "" : notas.trim(),
-      Contiene: ocultarExtrasYNotas ? [] : contiene,
+      Contiene: esTorta ? contiene : [],
     });
     onCerrar();
   }
@@ -315,7 +326,7 @@ export function ModalPersonalizarPlatillo({
         )}
 
         {/* Platillos Anidados (Contiene) - oculto en bebidas */}
-        {!ocultarExtrasYNotas && (
+        {esTorta && (
           <div>
             <p style={globalStyles.modalSeccionEtiqueta}>
               Agregar contenido extra (opcional)
@@ -327,7 +338,7 @@ export function ModalPersonalizarPlatillo({
                 style={globalStyles.modalSelectSubplatillo}
               >
                 <option value="">Selecciona platillo incluido...</option>
-                {catalogoPlatillos.map((p) => (
+                {subPlatillosPermitidos.map((p) => (
                   <option key={p.PlatilloID} value={p.PlatilloID}>
                     {p.Name} (+{formatearPesos(Number(p.PrecioActual))})
                   </option>
