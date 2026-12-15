@@ -34,6 +34,16 @@ def db_e2e(tmp_path):
         "INSERT INTO MODIFICADOR (ModificadorID,Name,PrecioExtra) VALUES (?,?,?);",
         (modificador),
     )
+    conexion.executemany(
+        "INSERT INTO PLATILLO_MODIFICADOR (PlatilloID, ModificadorID) VALUES(?,?);",
+        [
+            (1, 1),
+            (2, 2),
+            (2, 3),
+            (3, 1),
+            (3, 2),
+        ],
+    )
 
     conexion.commit()
 
@@ -404,3 +414,25 @@ def test_get_modificadores_devuelve_catalogo_esperado(cliente_e2e):
         {"ModificadorID": 2, "Name": "Extra: Pollo", "PrecioExtra": 800},
         {"ModificadorID": 3, "Name": "Sin cebolla", "PrecioExtra": 0},
     ]
+
+
+def test_post_orden_combinacion_invalida_devuelve_422(cliente_e2e, db_e2e):
+    orden_invalida = {
+        "NombreCliente": "Atacante Directo",
+        "Platillos": [
+            {
+                "Platillo": 2,
+                "Cantidad": 1,
+                "Modificador": [1],
+            }
+        ],
+    }
+
+    respuesta = cliente_e2e.post("/ordenes", json=orden_invalida)
+
+    assert respuesta.status_code == 422
+    assert "no está permitido" in respuesta.json()["detail"]
+
+    cursor = db_e2e.cursor()
+    cursor.execute("SELECT COUNT(*) AS total FROM ORDEN;")
+    assert cursor.fetchone()["total"] == 0

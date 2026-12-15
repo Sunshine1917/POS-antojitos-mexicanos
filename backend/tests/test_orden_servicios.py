@@ -11,6 +11,7 @@ from errores import (
     ErrorIdNoEncontrado,
     ErrorEstadoOrdenInvalido,
     ErrorTotalOrdenInvalida,
+    ErrorModificadorNoPermitido,
 )
 
 
@@ -42,6 +43,13 @@ def dos_ordenes_con_contenido(db_conexion):
         [
             (1, "Extra pollo", 800),
             (2, "Sin cebolla", 0),
+        ],
+    )
+    cursor.executemany(
+        "INSERT INTO PLATILLO_MODIFICADOR (PlatilloID, ModificadorID) VALUES(?,?);",
+        [
+            (1, 1),
+            (2, 2),
         ],
     )
     cursor.executemany(
@@ -438,3 +446,142 @@ def test_cobrar_orden_cambia_estado_a_pagada_y_conserva_total_y_detalles(
     ).fetchall()
     assert modificadores_despues_cobro == modificadores_antes_cobro
 
+
+def test_guardar_contenido_orden_rechaza_modificador_no_permitido(
+    db_conexion, dos_ordenes_con_contenido
+):
+    cursor = db_conexion.cursor()
+    cursor.execute(
+        "INSERT INTO ORDEN (OrdenID, FechaHora, NombreCliente, Total, Estado) VALUES(?,?,?,?,?);",
+        (3, "2026-12-15 11:27:00", "Cliente Trampa", 0, "ABIERTA"),
+    )
+
+    platillos_invalidos = [
+        Pedido(
+            Platillo=2,
+            Cantidad=1,
+            Modificador=[1],
+        )
+    ]
+
+    with pytest.raises(ErrorModificadorNoPermitido) as excinfo:
+        guardar_contenido_orden(cursor, 3, platillos_invalidos)
+
+    assert excinfo.value.platillo_id == 2
+    assert excinfo.value.modificador_id == 1
+
+
+def test_actualizar_orden_rechaza_modificador_no_permitido(
+    db_conexion, dos_ordenes_con_contenido
+):
+    cursor = db_conexion.cursor()
+    db_conexion.commit()
+
+    cursor.execute(
+        """
+        SELECT FechaHora, NombreCliente, Total, Estado
+        FROM ORDEN
+        WHERE OrdenID = ?;
+        """,
+        (1,),
+    )
+    orden_inicial = cursor.fetchone()
+
+    cursor.execute(
+        """
+        SELECT
+            DetalleID,
+            OrdenID,
+            PlatilloID,
+            DetallePadreID,
+            Cantidad,
+            PrecioBaseHistorico,
+            Notas
+        FROM ORDEN_DETALLADO
+        WHERE OrdenID = ?
+        ORDER BY DetalleID ASC;
+        """,
+        (1,),
+    )
+    detalles_iniciales = cursor.fetchall()
+
+    cursor.execute(
+        """
+        SELECT
+            ODM.DetalleModificadorID,
+            ODM.DetalleID,
+            ODM.ModificadorID,
+            ODM.Cantidad,
+            ODM.PrecioExtraHistorico
+        FROM ORDEN_DETALLE_MODIFICADOR ODM
+        INNER JOIN ORDEN_DETALLADO OD ON ODM.DetalleID = OD.DetalleID
+        WHERE OD.OrdenID = ?
+        ORDER BY ODM.DetalleModificadorID ASC;
+        """,
+        (1,),
+    )
+    modificadores_iniciales = cursor.fetchall()
+
+    modificacion_invalida = Orden(
+        NombreCliente="Cliente Actualizado Trampa",
+        Platillos=[
+            Pedido(
+                Platillo=2,
+                Cantidad=1,
+                Modificador=[1],
+            )
+        ],
+    )
+
+    with pytest.raises(ErrorModificadorNoPermitido) as excinfo:
+        actualizar_orden(cursor, 1, modificacion_invalida)
+
+    db_conexion.rollback()
+
+    assert excinfo.value.platillo_id == 2
+    assert excinfo.value.modificador_id == 1
+
+    cursor.execute(
+        """
+        SELECT FechaHora, NombreCliente, Total, Estado
+        FROM ORDEN
+        WHERE OrdenID = ?;
+        """,
+        (1,),
+    )
+    assert cursor.fetchone() == orden_inicial
+
+    cursor.execute(
+        """
+        SELECT
+            DetalleID,
+            OrdenID,
+            PlatilloID,
+            DetallePadreID,
+            Cantidad,
+            PrecioBaseHistorico,
+            Notas
+        FROM ORDEN_DETALLADO
+        WHERE OrdenID = ?
+        ORDER BY DetalleID ASC;
+        """,
+        (1,),
+    )
+    assert cursor.fetchall() == detalles_iniciales
+
+    cursor.execute(
+        """
+        SELECT
+            ODM.DetalleModificadorID,
+            ODM.DetalleID,
+            ODM.ModificadorID,
+            ODM.Cantidad,
+            ODM.PrecioExtraHistorico
+        FROM ORDEN_DETALLE_MODIFICADOR ODM
+        INNER JOIN ORDEN_DETALLADO OD ON ODM.DetalleID = OD.DetalleID
+        WHERE OD.OrdenID = ?
+        ORDER BY ODM.DetalleModificadorID ASC;
+        """,
+        (1,),
+    )
+    assert cursor.fetchall() == modificadores_iniciales

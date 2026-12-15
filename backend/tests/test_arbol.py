@@ -1,5 +1,6 @@
 import pytest
-from servicios.arbol_orden import calcular_precio_nodo
+from servicios.arbol_orden import calcular_precio_nodo, search_modificador
+from errores import ErrorIdNoEncontrado, ErrorModificadorNoPermitido
 
 @pytest.mark.parametrize(
         "precio_base,cantidad, esperado",
@@ -92,3 +93,14 @@ def test_arbol_tres_niveles_con_modificadores():
                 ]
             }
     assert calcular_precio_nodo(nodo) == 152100
+
+def test_search_modificador_combinacion_valida_devuelve_precio(db_conexion):
+    cursor = db_conexion.cursor()
+    cursor.execute("INSERT INTO PLATILLO (PlatilloID, Name, PrecioActual, Activo) VALUES (?,?,?,?);",
+                   (1, "Torta de chalupa prueba", 2500, 1))
+    cursor.execute("INSERT INTO MODIFICADOR (ModificadorID, Name, PrecioExtra) VALUES (?,?,?);",
+                   (10, "Sin chalupa",-500))
+    cursor.execute("INSERT INTO PLATILLO_MODIFICADOR (PlatilloID, ModificadorID) VALUES (?,?);",
+                   (1,10))
+    precio = search_modificador(cursor, platillo_id=1, modificador_id=10)
+    assert precio == -500
