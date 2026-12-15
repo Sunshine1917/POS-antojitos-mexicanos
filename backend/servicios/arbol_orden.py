@@ -1,5 +1,9 @@
 from collections import defaultdict
-from errores import ErrorIdNoEncontrado, ErrorPadreInexistente
+from errores import (
+    ErrorIdNoEncontrado,
+    ErrorPadreInexistente,
+    ErrorModificadorNoPermitido,
+)
 
 
 def search_platillo(cursor, platillo_id: int):
@@ -14,18 +18,29 @@ def search_platillo(cursor, platillo_id: int):
     return row["PrecioActual"]
 
 
-def search_modificador(cursor, modificador_id):
+def search_modificador(cursor, platillo_id: int, modificador_id) -> int:
     cursor.execute(
         "SELECT PrecioExtra FROM MODIFICADOR WHERE ModificadorID = ?", (modificador_id,)
     )
-    row = cursor.fetchone()
-    if row is None:
+    row_mod = cursor.fetchone()
+    if row_mod is None:
         raise ErrorIdNoEncontrado(
             "Modificador",
             modificador_id,
             "El modificador no existe en nuestra base de datos",
         )
-    return row["PrecioExtra"]
+
+    cursor.execute(
+        """
+        SELECT 1
+        FROM PLATILLO_MODIFICADOR
+        WHERE PlatilloID = ? AND ModificadorID = ?; """,
+        (platillo_id, modificador_id),
+    )
+    if cursor.fetchone() is None:
+        raise ErrorModificadorNoPermitido(platillo_id, modificador_id)
+    
+    return row_mod["PrecioExtra"]
 
 
 def ensamblaje_primera_pasada(cursor, orden_id: int):

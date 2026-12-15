@@ -22,3 +22,11 @@ class ErrorTotalOrdenInvalida(Exception):
           self.total = total
           self.mensaje = mensaje
           super().__init__(f"{mensaje}. Total calculado{total}")
+class ErrorModificadorNoPermitido(Exception):
+     def __init__(self, platillo_id: int, modificador_id: int):
+          self.platillo_id = platillo_id
+          self.modificador_id = modificador_id
+          self.mensaje = (
+               f"El modificador {modificador_id} no está permitido para el platillo {platillo_id}"
+          )
+          super().__init__(self.mensaje)

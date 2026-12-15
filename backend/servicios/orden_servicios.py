@@ -44,7 +44,7 @@ def guardar_contenido_orden(cursor, orden_id: int, platillos: list[Pedido]) -> i
         detalle_id = cursor.lastrowid
 
         for modificador_id in platillo.Modificador:
-            precio_modificacion = search_modificador(cursor, modificador_id)
+            precio_modificacion = search_modificador(cursor, platillo.Platillo ,modificador_id)
             precio_total = (precio_modificacion * cantidad) + precio_total
 
             insert_orden_detalle_modificador = """

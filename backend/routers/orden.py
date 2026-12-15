@@ -3,6 +3,7 @@ from errores import (
     ErrorPadreInexistente,
     ErrorEstadoOrdenInvalido,
     ErrorTotalOrdenInvalida,
+    ErrorModificadorNoPermitido,
 )
 from schemas.orden import (
     Orden,
@@ -71,6 +72,8 @@ def crear_pedido(comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_d
         }
 
     except ErrorIdNoEncontrado as e:
+        raise HTTPException(status_code=422, detail=str(e))
+    except ErrorModificadorNoPermitido as e:
         raise HTTPException(status_code=422, detail=str(e))
     except HTTPException as e:
         raise e
@@ -218,6 +221,8 @@ def editar_pedido(
         raise HTTPException(status_code=409, detail=e.mensaje)
     except ErrorTotalOrdenInvalida as e:
         raise HTTPException(status_code=422, detail=e.mensaje)
+    except ErrorModificadorNoPermitido as e:
+            raise HTTPException(status_code=422, detail=str(e))
     except HTTPException as e:
         raise e
     except sqlite3.Error as e:
