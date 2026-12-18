@@ -15,6 +15,8 @@ def inicializar_db(ruta_db: Path = DB_PATH) -> None:
                 DROP TABLE IF EXISTS PLATILLO_MODIFICADOR;
                 DROP TABLE IF EXISTS MODIFICADOR;
                 DROP TABLE IF EXISTS PLATILLO;
+                DROP TABLE IF EXISTS USUARIO;
+                DROP TABLE IF EXISTS ROL;
 
                 CREATE TABLE PLATILLO(
                     PlatilloID INTEGER PRIMARY KEY,
@@ -59,6 +61,21 @@ def inicializar_db(ruta_db: Path = DB_PATH) -> None:
                     ModificadorID INTEGER NOT NULL REFERENCES MODIFICADOR(ModificadorID),
                     Cantidad INTEGER NOT NULL CHECK (Cantidad = 1),
                     PrecioExtraHistorico INTEGER NOT NULL
+                );
+
+                CREATE TABLE ROL(
+                    RolID INTEGER PRIMARY KEY,
+                    Nombre TEXT NOT NULL UNIQUE
+                );
+
+                CREATE TABLE USUARIO(
+                UsuarioID INTEGER PRIMARY KEY,
+                Nombre TEXT NOT NULL,
+                Email TEXT NOT NULL UNIQUE,
+                PasswordHash TEXT NOT NULL,
+                RolID INTEGER NOT NULL REFERENCES ROL(RolID),
+                Activo INTEGER NOT NULL DEFAULT 1,
+                FechaCreacion DATETIME NOT NULL
                 );
                 """)
         print('Table is created succesfully')
