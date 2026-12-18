@@ -4,7 +4,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from routers import pago, menu, orden, auth
+from routers import pago, menu, orden, auth, usuarios
 
 load_dotenv()
 
@@ -28,6 +28,7 @@ app.include_router(pago.router)
 app.include_router(menu.router)
 app.include_router(orden.router)
 app.include_router(auth.router)
+app.include_router(usuarios.router)
 
 
 @app.get("/")
