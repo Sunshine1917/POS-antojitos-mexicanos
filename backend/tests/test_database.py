@@ -42,6 +42,8 @@ def test_inicializar_db_crear_todas_las_tablas(db_conexion):
         "ORDEN",
         "ORDEN_DETALLADO",
         "ORDEN_DETALLE_MODIFICADOR",
+        "ROL",
+        "USUARIO",
     }
     assert tablas_creadas == tablas_esperadas
 
