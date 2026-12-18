@@ -1,8 +1,10 @@
 import pytest
 import sqlite3
+import datetime as dt
 from db import dict_factory, get_db
 from database import inicializar_db
 from fastapi.testclient import TestClient
+from security import hashear_password
 from main import app
 
 
@@ -44,6 +46,46 @@ def db_e2e(tmp_path):
             (3, 2),
         ],
     )
+    conexion.executemany(
+        "INSERT INTO ROL (Nombre) VALUES (?);",
+        [("ADMINISTRADOR",), ("MESERO",), ("COCINA",)],
+    )
+    rol_admin_id = conexion.execute(
+        "SELECT RolID FROM ROL WHERE Nombre = 'ADMINISTRADOR';"
+    ).fetchone()["RolID"]
+    rol_cocina_id = conexion.execute(
+        "SELECT RolID FROM ROL WHERE Nombre = 'COCINA';"
+    ).fetchone()["RolID"]
+
+    ahora = dt.datetime.now(dt.timezone.utc).isoformat()
+    conexion.execute(
+        """
+        INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
+        VALUES (?, ?, ?, ?, ?, ?);
+        """,
+        (
+            "Admin E2E",
+            "admin@e2e.com",
+            hashear_password("Secret123!"),
+            rol_admin_id,
+            1,
+            ahora,
+        ),
+    )
+    conexion.execute(
+        """
+        INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
+        VALUES (?, ?, ?, ?, ?, ?);
+        """,
+        (
+            "Cocinero E2E",
+            "cocina@e2e.com",
+            hashear_password("Secret123!"),
+            rol_cocina_id,
+            1,
+            ahora,
+        ),
+    )
 
     conexion.commit()
 
@@ -63,6 +105,12 @@ def cliente_e2e(db_e2e):
 
     app.dependency_overrides[get_db] = override_get_db
     client = TestClient(app)
+    resp_login = client.post(
+        "/auth/login",
+        data={"username": "admin@e2e.com", "password": "Secret123!"},
+    )
+    token = resp_login.json()["access_token"]
+    client.headers.update({"Authorization": f"Bearer {token}"})
     try:
         yield client
     finally:
@@ -436,3 +484,38 @@ def test_post_orden_combinacion_invalida_devuelve_422(cliente_e2e, db_e2e):
     cursor = db_e2e.cursor()
     cursor.execute("SELECT COUNT(*) AS total FROM ORDEN;")
     assert cursor.fetchone()["total"] == 0
+
+def test_ordenes_sin_token_responde_401(db_e2e):
+    def override_get_db():
+        cursor = db_e2e.cursor()
+        try:
+            yield cursor
+        finally:
+            cursor.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as client_sin_token:
+        assert client_sin_token.get("/ordenes").status_code == 401
+    app.dependency_overrides.pop(get_db, None)
+
+
+def test_cocina_no_puede_cobrar_pero_si_ver_ordenes(db_e2e):
+    def override_get_db():
+        cursor = db_e2e.cursor()
+        try:
+            yield cursor
+        finally:
+            cursor.close()
+
+    app.dependency_overrides[get_db] = override_get_db
+    with TestClient(app) as client:
+        resp_login = client.post(
+            "/auth/login",
+            data={"username": "cocina@e2e.com", "password": "Secret123!"},
+        )
+        token = resp_login.json()["access_token"]
+        headers = {"Authorization": f"Bearer {token}"}
+
+        assert client.get("/ordenes", headers=headers).status_code == 200
+        assert client.post("/ordenes/1/cobrar", headers=headers).status_code == 403
+    app.dependency_overrides.pop(get_db, None)

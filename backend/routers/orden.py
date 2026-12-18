@@ -26,6 +26,8 @@ from servicios.orden_servicios import (
     listar_ordenes_abiertas,
     cobrar_orden,
 )
+from dependencies import requerir_rol
+
 from fastapi import APIRouter, HTTPException, Depends
 from typing import Annotated
 from db import get_db
@@ -42,7 +44,12 @@ router = APIRouter(
 
 
 # ======= POST =======
-@router.post("", response_model=OrdenRespuesta, status_code=201)
+@router.post(
+    "",
+    response_model=OrdenRespuesta,
+    status_code=201,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO"))],
+)
 def crear_pedido(comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
     exito = False
     try:
@@ -87,7 +94,12 @@ def crear_pedido(comanda: Orden, cursor: Annotated[sqlite3.Cursor, Depends(get_d
             cursor.connection.rollback()
 
 
-@router.post("/{orden_id}/cobrar", response_model=OrdenRespuesta, status_code=200)
+@router.post(
+    "/{orden_id}/cobrar",
+    response_model=OrdenRespuesta,
+    status_code=200,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO"))],
+)
 def cobrar_pedido(
     orden_id: int,
     cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
@@ -121,7 +133,12 @@ def cobrar_pedido(
 # ======= GET'S=======
 
 
-@router.get("/{orden_id}/comanda", response_model=ComandaRespuesta, status_code=200)
+@router.get(
+    "/{orden_id}/comanda",
+    response_model=ComandaRespuesta,
+    status_code=200,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINA"))],
+)
 def generar_comanda(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
     try:
         cursor.execute(
@@ -152,7 +169,12 @@ def generar_comanda(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get
         raise HTTPException(status_code=500, detail="Error interno del servidor")
 
 
-@router.get("/{orden_id}/ticket", response_model=TicketRespuesta, status_code=200)
+@router.get(
+    "/{orden_id}/ticket",
+    response_model=TicketRespuesta,
+    status_code=200,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO"))],
+)
 def generar_ticket(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
     try:
         cursor.execute(
@@ -188,7 +210,12 @@ def generar_ticket(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_
         raise HTTPException(status_code=500, detail="Error interno del servidor")
 
 
-@router.get("", response_model=list[OrdenAbiertaRespuesta], status_code=200)
+@router.get(
+    "",
+    response_model=list[OrdenAbiertaRespuesta],
+    status_code=200,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINA"))],
+)
 def devolver_ordenes_abiertas(
     cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
 ):
@@ -197,7 +224,12 @@ def devolver_ordenes_abiertas(
     # ======= PUT =======
 
 
-@router.put("/{orden_id}", response_model=OrdenRespuesta, status_code=200)
+@router.put(
+    "/{orden_id}",
+    response_model=OrdenRespuesta,
+    status_code=200,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO"))],
+)
 def editar_pedido(
     orden_id: int,
     comanda: Orden,
@@ -222,7 +254,7 @@ def editar_pedido(
     except ErrorTotalOrdenInvalida as e:
         raise HTTPException(status_code=422, detail=e.mensaje)
     except ErrorModificadorNoPermitido as e:
-            raise HTTPException(status_code=422, detail=str(e))
+        raise HTTPException(status_code=422, detail=str(e))
     except HTTPException as e:
         raise e
     except sqlite3.Error as e:
@@ -235,7 +267,14 @@ def editar_pedido(
             cursor.connection.rollback()
 
     # ======= DELETE =======
-@router.delete("/{orden_id}", response_model=OrdenRespuesta, status_code=200)
+
+
+@router.delete(
+    "/{orden_id}",
+    response_model=OrdenRespuesta,
+    status_code=200,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO"))],
+)
 def cancelar_pedido(
     orden_id: int,
     cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
