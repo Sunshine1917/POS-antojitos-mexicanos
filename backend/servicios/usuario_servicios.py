@@ -35,3 +35,49 @@ def crear_usuario(cursor: sqlite3.Cursor, datos: UsuarioCrear) -> dict:
         "Activo": 1,
         "FechaCreacion": ahora,
     }
+
+def listar_usuarios(cursor: sqlite3.Cursor) -> list[dict]:
+    cursor.execute(
+        """
+        SELECT
+            U.UsuarioID,
+            U.Nombre,
+            U.Email,
+            R.Nombre AS Rol,
+            U.Activo,
+            U.FechaCreacion
+        FROM USUARIO U
+        INNER JOIN ROL R ON U.RolID = R.RolID
+        ORDER BY U.UsuarioID ASC;
+        """
+    )
+    return [dict(fila) for fila in cursor.fetchall()]
+
+
+def actualizar_estado_usuario(
+    cursor: sqlite3.Cursor, usuario_id: int, activo: bool
+) -> dict | None:
+    estado_int = 1 if activo else 0
+    cursor.execute(
+        "UPDATE USUARIO SET Activo = ? WHERE UsuarioID = ?;",
+        (estado_int, usuario_id),
+    )
+    if cursor.rowcount == 0:
+        return None
+
+    fila = cursor.execute(
+        """
+        SELECT
+            U.UsuarioID,
+            U.Nombre,
+            U.Email,
+            R.Nombre AS Rol,
+            U.Activo,
+            U.FechaCreacion
+        FROM USUARIO U
+        INNER JOIN ROL R ON U.RolID = R.RolID
+        WHERE U.UsuarioID = ?;
+        """,
+        (usuario_id,),
+    ).fetchone()
+    return dict(fila)

@@ -137,3 +137,68 @@ def test_mesero_no_puede_crear_usuarios_devuelve_403(cliente_usuarios):
         headers=headers,
     )
     assert resp.status_code == 403
+
+def test_admin_lista_usuarios_sin_password_hash(cliente_usuarios):
+    headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")
+    resp = cliente_usuarios.get("/usuarios", headers=headers)
+
+    assert resp.status_code == 200
+    usuarios = resp.json()
+    assert len(usuarios) == 2
+    assert all("PasswordHash" not in u for u in usuarios)
+    assert [u["Email"] for u in usuarios] == ["admin@pos.com", "mesero@pos.com"]
+
+
+def test_mesero_no_puede_listar_usuarios_devuelve_403(cliente_usuarios):
+    headers = obtener_headers(cliente_usuarios, "mesero@pos.com", "Secret123!")
+    resp = cliente_usuarios.get("/usuarios", headers=headers)
+    assert resp.status_code == 403
+
+
+def test_admin_desactiva_y_reactiva_mesero(cliente_usuarios):
+    headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")
+
+    # Desactivar al mesero (UsuarioID = 2)
+    resp_off = cliente_usuarios.patch(
+        "/usuarios/2/estado",
+        json={"Activo": False},
+        headers=headers,
+    )
+    assert resp_off.status_code == 200
+    assert resp_off.json()["Activo"] == 0
+
+    # El mesero desactivado ya no puede iniciar sesión
+    resp_login_off = cliente_usuarios.post(
+        "/auth/login",
+        data={"username": "mesero@pos.com", "password": "Secret123!"},
+    )
+    assert resp_login_off.status_code == 403
+
+    # Reactivar al mesero
+    resp_on = cliente_usuarios.patch(
+        "/usuarios/2/estado",
+        json={"Activo": True},
+        headers=headers,
+    )
+    assert resp_on.status_code == 200
+    assert resp_on.json()["Activo"] == 1
+
+
+def test_admin_no_puede_desactivarse_a_si_mismo(cliente_usuarios):
+    headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")
+    resp = cliente_usuarios.patch(
+        "/usuarios/1/estado",
+        json={"Activo": False},
+        headers=headers,
+    )
+    assert resp.status_code == 400
+
+
+def test_cambiar_estado_usuario_inexistente_devuelve_404(cliente_usuarios):
+    headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")
+    resp = cliente_usuarios.patch(
+        "/usuarios/9999/estado",
+        json={"Activo": False},
+        headers=headers,
+    )
+    assert resp.status_code == 404

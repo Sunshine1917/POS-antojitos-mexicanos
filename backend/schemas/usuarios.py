@@ -15,3 +15,7 @@ class UsuarioRespuesta(BaseModel):
     Rol: str
     Activo: int
     FechaCreacion: str
+
+class UsuarioEstadoActualizar(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    Activo: bool
