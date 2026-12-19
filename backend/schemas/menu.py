@@ -28,3 +28,22 @@ class PlatilloRespuesta(BaseModel):
     PrecioActual: int
     Activo: int
     ModificadoresPermitidos: list[int]
+
+class ModificadorCrear(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    Name: str = Field(min_length=2, max_length=100)
+    PrecioExtra: int = Field(ge=0)  # en centavos; 0 si no tiene costo extra
+
+
+class ModificadorActualizar(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    Name: str = Field(min_length=2, max_length=100)
+    PrecioExtra: int = Field(ge=0)
+
+
+class ModificadorRespuesta(BaseModel):
+    ModificadorID: int
+    Name: str
+    PrecioExtra: int

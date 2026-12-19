@@ -4,6 +4,9 @@ from db import get_db
 from fastapi import APIRouter, Depends, HTTPException, status
 from dependencies import requerir_rol
 from schemas.menu import (
+    ModificadorActualizar,
+    ModificadorCrear,
+    ModificadorRespuesta,
     PlatilloActualizar,
     PlatilloCrear,
     PlatilloEstadoActualizar,
@@ -11,7 +14,9 @@ from schemas.menu import (
 )
 from servicios.menu_servicios import (
     actualizar_estado_platillo,
+    actualizar_modificador,
     actualizar_platillo,
+    crear_modificador,
     crear_platillo,
 )
 
@@ -147,6 +152,65 @@ def cambiar_estado_platillo(
         cursor.connection.commit()
         exito = True
         return platillo
+    except HTTPException:
+        raise
+    except sqlite3.Error as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error en la base de datos: {e}",
+        )
+    finally:
+        if not exito:
+            cursor.connection.rollback()
+
+@router.post(
+    "/modificadores",
+    response_model=ModificadorRespuesta,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR"))],
+)
+def registrar_modificador(
+    datos: ModificadorCrear,
+    cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+):
+    exito = False
+    try:
+        modificador = crear_modificador(cursor, datos)
+        cursor.connection.commit()
+        exito = True
+        return modificador
+    except sqlite3.Error as e:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"Error en la base de datos: {e}",
+        )
+    finally:
+        if not exito:
+            cursor.connection.rollback()
+
+
+@router.put(
+    "/modificadores/{modificador_id}",
+    response_model=ModificadorRespuesta,
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR"))],
+)
+def editar_modificador(
+    modificador_id: int,
+    datos: ModificadorActualizar,
+    cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+):
+    exito = False
+    try:
+        modificador = actualizar_modificador(cursor, modificador_id, datos)
+        if modificador is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Modificador no encontrado",
+            )
+        cursor.connection.commit()
+        exito = True
+        return modificador
     except HTTPException:
         raise
     except sqlite3.Error as e:

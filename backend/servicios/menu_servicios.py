@@ -1,5 +1,10 @@
 import sqlite3
-from schemas.menu import PlatilloActualizar, PlatilloCrear
+from schemas.menu import (
+    PlatilloActualizar,
+    PlatilloCrear,
+    ModificadorActualizar,
+    ModificadorCrear,
+)
 
 
 def obtener_platillo_por_id(
@@ -73,3 +78,37 @@ def actualizar_estado_platillo(
         return None
 
     return obtener_platillo_por_id(cursor, platillo_id)
+
+
+
+def obtener_modificador_por_id(
+    cursor: sqlite3.Cursor, modificador_id: int
+) -> dict | None:
+    fila = cursor.execute(
+        "SELECT ModificadorID, Name, PrecioExtra FROM MODIFICADOR WHERE ModificadorID = ?;",
+        (modificador_id,),
+    ).fetchone()
+    if fila is None:
+        return None
+    return dict(fila)
+
+
+def crear_modificador(cursor: sqlite3.Cursor, datos: ModificadorCrear) -> dict:
+    cursor.execute(
+        "INSERT INTO MODIFICADOR (Name, PrecioExtra) VALUES (?, ?);",
+        (datos.Name.strip(), datos.PrecioExtra),
+    )
+    modificador_id = cursor.lastrowid
+    return obtener_modificador_por_id(cursor, modificador_id)
+
+
+def actualizar_modificador(
+    cursor: sqlite3.Cursor, modificador_id: int, datos: ModificadorActualizar
+) -> dict | None:
+    cursor.execute(
+        "UPDATE MODIFICADOR SET Name = ?, PrecioExtra = ? WHERE ModificadorID = ?;",
+        (datos.Name.strip(), datos.PrecioExtra, modificador_id),
+    )
+    if cursor.rowcount == 0:
+        return None
+    return obtener_modificador_por_id(cursor, modificador_id)

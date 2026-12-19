@@ -199,3 +199,70 @@ def test_editar_y_cambiar_estado_platillo_inexistente_devuelve_404(cliente_menu)
         ).status_code
         == 404
     )
+
+def test_admin_crea_y_edita_modificador(cliente_menu):
+    headers = obtener_headers(cliente_menu, "admin@pos.com", "Secret123!")
+
+    # 1. Crear modificador (gratis, PrecioExtra = 0)
+    resp_crear = cliente_menu.post(
+        "/menu/modificadores",
+        json={"Name": "Salsa macha", "PrecioExtra": 0},
+        headers=headers,
+    )
+    assert resp_crear.status_code == 201
+    mod = resp_crear.json()
+    mid = mod["ModificadorID"]
+    assert mod["Name"] == "Salsa macha"
+    assert mod["PrecioExtra"] == 0
+
+    # 2. Editar modificador (ahora con costo extra)
+    resp_edit = cliente_menu.put(
+        f"/menu/modificadores/{mid}",
+        json={"Name": "Salsa macha especial", "PrecioExtra": 1000},
+        headers=headers,
+    )
+    assert resp_edit.status_code == 200
+    editado = resp_edit.json()
+    assert editado["Name"] == "Salsa macha especial"
+    assert editado["PrecioExtra"] == 1000
+
+
+def test_crear_modificador_precio_negativo_devuelve_422(cliente_menu):
+    headers = obtener_headers(cliente_menu, "admin@pos.com", "Secret123!")
+    resp = cliente_menu.post(
+        "/menu/modificadores",
+        json={"Name": "Descuento raro", "PrecioExtra": -100},
+        headers=headers,
+    )
+    assert resp.status_code == 422
+
+
+def test_mesero_no_puede_gestionar_modificadores_devuelve_403(cliente_menu):
+    headers = obtener_headers(cliente_menu, "mesero@pos.com", "Secret123!")
+
+    assert (
+        cliente_menu.post(
+            "/menu/modificadores",
+            json={"Name": "Aguacate", "PrecioExtra": 1500},
+            headers=headers,
+        ).status_code
+        == 403
+    )
+    assert (
+        cliente_menu.put(
+            "/menu/modificadores/1",
+            json={"Name": "Salsa roja", "PrecioExtra": 0},
+            headers=headers,
+        ).status_code
+        == 403
+    )
+
+
+def test_editar_modificador_inexistente_devuelve_404(cliente_menu):
+    headers = obtener_headers(cliente_menu, "admin@pos.com", "Secret123!")
+    resp = cliente_menu.put(
+        "/menu/modificadores/9999",
+        json={"Name": "No existe", "PrecioExtra": 500},
+        headers=headers,
+    )
+    assert resp.status_code == 404
