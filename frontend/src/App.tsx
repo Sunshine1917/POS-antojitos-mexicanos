@@ -3,10 +3,14 @@ import type { ComandaDetalle } from "./api/ordenes";
 import { HeaderPOS } from "./components/HeaderPOS";
 import { NavInferiorPOS, type VistaPOS } from "./components/NavInferiorPOS";
 import { Colors } from "./constants/Colors";
+import {VistaBienvenida} from "./views/VistaBienvenida"
 import { VistaOrdenesAbiertas } from "./views/VistaOrdenesAbiertas";
 import { VistaPlatillos } from "./views/VistaPlatillos";
 
+type PantallaApp = "bienvenida" | "login" | "pos";
+
 export function App() {
+  const [pantalla, setPantalla] = useState<PantallaApp>("bienvenida");
   const [vistaActiva, setVistaActiva] = useState<VistaPOS>("ordenes");
   const [ordenEditando, setOrdenEditando] = useState<ComandaDetalle | null>(
     null,
@@ -26,6 +30,11 @@ export function App() {
     setOrdenEditando(null);
     setVistaActiva("ordenes");
   }
+
+  // 1. Pantalla de Bienvenida
+  if (pantalla === "bienvenida") {
+  return <VistaBienvenida onIniciarSesion={() => setPantalla("pos")} />;
+}
 
   return (
     <div
