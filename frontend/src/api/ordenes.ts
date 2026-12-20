@@ -1,4 +1,5 @@
 import type { ItemComanda } from "../utils/comandaCalculos";
+import { obtenerToken } from "./auth";
 
 export interface OrdenAbierta {
   OrdenID: number;
@@ -70,17 +71,16 @@ export function mapearPedido(pedido: ItemComanda): ContenidoPedido {
 }
 
 export async function obtenerOrdenesAbiertas(): Promise<OrdenAbierta[]> {
+  const token = obtenerToken()
   const response = await fetch(`${API_BASE_URL}/ordenes`, {
     method: "GET",
     headers: {
-      Accept: "application/json",
+      Authorization: `Bearer ${token}`,
     },
   });
 
   if (!response.ok) {
-    throw new Error(
-      `Error al obtener las ordenes abiertas (HTTP ${response.status})`,
-    );
+    throw new Error(`HTTP ${response.status}`,);
   }
 
   return (await response.json()) as OrdenAbierta[];
