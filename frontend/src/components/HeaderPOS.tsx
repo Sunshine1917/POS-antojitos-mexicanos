@@ -1,17 +1,19 @@
 import { useState } from "react";
 import { globalStyles } from "../styles/global-styles";
 
-interface HeaderPOSProps {
+interface Props {
     subtitulo?: string;
     mostrarBotonNueva?: boolean;
     onNuevaOrden?: () => void;
+    textoBoton?: string;
 }
 
 export const HeaderPOS = ({
     subtitulo = "Ordenes abiertas",
     mostrarBotonNueva = true,
     onNuevaOrden,
-}: HeaderPOSProps) => {
+    textoBoton = "Nueva",
+}: Props) => {
     const [pressed, setPressed] = useState(false);
     const logoUrl = import.meta.env.VITE_LOGO_URL || "/logo-demo.svg";
 
@@ -41,7 +43,7 @@ export const HeaderPOS = ({
                         transform: pressed ? "scale(0.97)" : "scale(1)",
                     }}
                 >
-                    + Nueva
+                    + {textoBoton}
                 </button>
             ) : (
                 <div style={{ width: "48px" }} aria-hidden="true" />

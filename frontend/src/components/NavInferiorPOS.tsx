@@ -3,7 +3,7 @@ import { Icons } from "../assets/icons";
 import { Colors } from "../constants/Colors";
 import { globalStyles } from "../styles/global-styles";
 
-export type VistaPOS = "platillos" | "ordenes";
+export type VistaPOS = "platillos" | "ordenes" | "trabajadores";
 
 interface NavInferiorPOSProps {
   vistaActiva: VistaPOS;
@@ -19,6 +19,7 @@ export const NavInferiorPOS = ({
   const items: { id: VistaPOS; label: string; icon: string }[] = [
     { id: "platillos", label: "Platillos", icon: Icons.btnPlatillos },
     { id: "ordenes", label: "Ordenes", icon: Icons.btnOrdenes },
+    {id: "trabajadores", label: "trabajadores", icon: Icons.btnTrabajadores},
   ];
 
   return (

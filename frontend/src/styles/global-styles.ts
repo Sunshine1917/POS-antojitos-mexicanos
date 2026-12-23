@@ -629,7 +629,7 @@ export const globalStyles = {
     maxWidth: "560px",
     maxHeight: "90vh",
     overflowY: "auto",
-    backgroundColor: Colors.bgCard,
+    backgroundColor: Colors.bgScreen,
     borderTop: `3px solid ${Colors.brandAccent}`,
     borderLeft: `2px solid ${Colors.talaveraBlue}`,
     borderRight: `2px solid ${Colors.talaveraBlue}`,

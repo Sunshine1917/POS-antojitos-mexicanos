@@ -1,17 +1,14 @@
-import type { ItemComanda } from "../utils/comandaCalculos";
 import { obtenerToken } from "./auth";
 
-export interface OrdenAbierta {
-  OrdenID: number;
-  NombreCliente: string;
-  FechaHora: string;
-  Total: string;
-}
+const API_BASE_URL = (
+  import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000"
+).replace(/\/$/, "");
+
+// --- Tipos ---
 
 export interface ContenidoPedido {
   Platillo: number;
   Cantidad: number;
-  Modificador: number[];
   Notas: string;
   Contiene: ContenidoPedido[];
 }
@@ -21,156 +18,184 @@ export interface CrearContenidoOrden {
   Platillos: ContenidoPedido[];
 }
 
-export interface OrdenCreadaRespuesta {
+export interface RespuestaCrearOrden {
+  OrdenID: number;
   Message: string;
+}
+
+export interface OrdenAbierta {
   OrdenID: number;
-  Total: string;
-}
-
-export interface ModificadorDetalle{
-  ModificadorID: number;
-  Name: string;
-  PrecioExtra?: number;
-}
-
-export interface NodoPlatilloDetalle{
-  DetalleID: number;
-  PlatilloID: number;
-  Name: string;
-  Cantidad: number;
-  PrecioUnitario?: number;
-  PrecioTotalPlatillo?: number;
-  Notas: string;
-  Modificadores: ModificadorDetalle[];
-  Contiene: NodoPlatilloDetalle[];
-}
-
-export interface ComandaDetalle{
-  OrdenID: number;
-  FechaPeticion: string;
   NombreCliente: string;
-  Platillos: NodoPlatilloDetalle[];
-}
-
-export interface TicketDetalle extends ComandaDetalle{
   Total: number;
+  Estado: string;
+  FechaCreacion: string;
 }
 
-const API_BASE_URL = (
-  import.meta.env.VITE_API_URL ?? "http://127.0.0.1:8000"
-).replace(/\/$/, "");
+export interface ComandaDetalle {
+  OrdenID: number;
+  NombreCliente: string;
+  Platillos: Array<{
+    PlatilloID: number;
+    Nombre: string;
+    Cantidad: number;
+    Notas?: string | null;
+    Modificadores?: Array<{ ModificadorID: number; Nombre: string }>;
+  }>;
+}
 
-export function mapearPedido(pedido: ItemComanda): ContenidoPedido {
+export interface TicketDetalle {
+  OrdenID: number;
+  NombreCliente: string;
+  Total: number;
+  Platillos: Array<{
+    Nombre: string;
+    Cantidad: number;
+    PrecioUnitario: number;
+    Subtotal: number;
+  }>;
+}
+
+// --- Helpers internos ---
+
+function headersConAuth(incluirJson = true): HeadersInit {
+  const token = obtenerToken();
   return {
-    Platillo: pedido.PlatilloID,
-    Cantidad: pedido.Cantidad,
-    Modificador: pedido.Modificadores.map((mod) => mod.ModificadorID),
-    Notas: pedido.Notas.trim(),
-    Contiene: pedido.Contiene.map(mapearPedido),
+    ...(incluirJson ? { "Content-Type": "application/json" } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
 }
 
-export async function obtenerOrdenesAbiertas(): Promise<OrdenAbierta[]> {
-  const token = obtenerToken()
-  const response = await fetch(`${API_BASE_URL}/ordenes`, {
-    method: "GET",
-    headers: {
-      Authorization: `Bearer ${token}`,
-    },
-  });
+async function manejarRespuesta<T>(
+  respuesta: Response,
+  mensajePorDefecto: string,
+): Promise<T> {
+  if (!respuesta.ok) {
+    const errorData = await respuesta.json().catch(() => null);
 
-  if (!response.ok) {
-    throw new Error(`HTTP ${response.status}`,);
+    let mensaje = mensajePorDefecto;
+
+    if (typeof errorData?.detail === "string") {
+      mensaje = errorData.detail;
+    } else if (Array.isArray(errorData?.detail)) {
+      mensaje = errorData.detail
+        .map((err: any) => `${err.loc?.slice(1).join(".")}: ${err.msg}`)
+        .join(" | ");
+    }
+
+    throw new Error(mensaje);
   }
+  return respuesta.json();
+}
 
-  return (await response.json()) as OrdenAbierta[];
+// --- Mapper de items del carrito/comanda al payload del backend ---
+
+export interface ContenidoPedido {
+  Platillo: number;
+  Cantidad: number;
+  Notas: string;
+  Contiene: ContenidoPedido[];
+}
+
+export function mapearPedido(item: {
+  PlatilloID: number;
+  Cantidad: number;
+  Notas?: string;
+  Contiene?: any[];
+}): ContenidoPedido {
+  return {
+    Platillo: item.PlatilloID,
+    Cantidad: item.Cantidad,
+    Notas: (item.Notas ?? "").trim(),
+    Contiene: (item.Contiene ?? []).map(mapearPedido),
+  };
+}
+
+// --- Endpoints ---
+
+export async function obtenerOrdenesAbiertas(): Promise<OrdenAbierta[]> {
+  const respuesta = await fetch(`${API_BASE_URL}/ordenes`, {
+    method: "GET",
+    headers: headersConAuth(false),
+  });
+  return manejarRespuesta<OrdenAbierta[]>(
+    respuesta,
+    "No se pudieron cargar las órdenes abiertas",
+  );
 }
 
 export async function crearOrden(
-    contenido: CrearContenidoOrden
-): Promise<OrdenCreadaRespuesta>{
-    let response = await fetch(`${API_BASE_URL}/ordenes`,{
-        method: "POST",
-        headers: {
-            "Content-Type": "application/json",
-            Accept: "application/json",
-        },
-        body: JSON.stringify(contenido),
-    });
-
-    if(!response.ok){
-    let detalle = `Error al crear la orden (HTTP ${response.status})`;
-    try{
-        const errorData = await response.json();
-        if(typeof errorData?.detail === "string"){
-            detalle = errorData.detail;
-        } else if (Array.isArray(errorData?.detail) && errorData.detail[0]?.msg){
-            detalle = errorData.detail[0].msg;
-        }
-    }catch{
-
-    }
-    throw new Error(detalle);
-    }
-
-    return (await response.json()) as OrdenCreadaRespuesta
+  payload: CrearContenidoOrden,
+): Promise<RespuestaCrearOrden> {
+  const respuesta = await fetch(`${API_BASE_URL}/ordenes`, {
+    method: "POST",
+    headers: headersConAuth(true),
+    body: JSON.stringify(payload),
+  });
+  return manejarRespuesta<RespuestaCrearOrden>(
+    respuesta,
+    "No se pudo crear la orden",
+  );
 }
 
-export async function obtenerComanda(ordenID: number): Promise<ComandaDetalle>{
-  const response = await fetch(`${API_BASE_URL}/ordenes/${ordenID}/comanda`);
-  if(!response.ok){
-    throw new Error(`No se pudo cargar la comanda #${ordenID}`);
-  }
-  return (await response.json()) as ComandaDetalle;
+export async function editarOrden(
+  ordenId: number,
+  payload: CrearContenidoOrden,
+): Promise<RespuestaCrearOrden> {
+  const respuesta = await fetch(`${API_BASE_URL}/ordenes/${ordenId}`, {
+    method: "PUT",
+    headers: headersConAuth(true),
+    body: JSON.stringify(payload),
+  });
+  return manejarRespuesta<RespuestaCrearOrden>(
+    respuesta,
+    "No se pudo actualizar la orden",
+  );
+}
+
+export async function obtenerComanda(ordenId: number): Promise<ComandaDetalle> {
+  const respuesta = await fetch(`${API_BASE_URL}/ordenes/${ordenId}/comanda`, {
+    method: "GET",
+    headers: headersConAuth(false),
+  });
+  return manejarRespuesta<ComandaDetalle>(
+    respuesta,
+    "No se pudo cargar la comanda",
+  );
 }
 
 export async function obtenerTicket(ordenId: number): Promise<TicketDetalle> {
-  const response = await fetch(`${API_BASE_URL}/ordenes/${ordenId}/ticket`);
-  if (!response.ok) {
-    throw new Error(`No se pudo cargar el ticket #${ordenId}`);
-  }
-  return response.json();
+  const respuesta = await fetch(`${API_BASE_URL}/ordenes/${ordenId}/ticket`, {
+    method: "GET",
+    headers: headersConAuth(false),
+  });
+  return manejarRespuesta<TicketDetalle>(
+    respuesta,
+    "No se pudo cargar el ticket",
+  );
 }
 
-export async function cobrarOrden(ordenID: number): Promise<OrdenCreadaRespuesta>{
-  let response = await fetch(`${API_BASE_URL}/ordenes/${ordenID}/cobrar`,{
+export async function cobrarOrden(
+  ordenId: number,
+): Promise<{ Message: string }> {
+  const respuesta = await fetch(`${API_BASE_URL}/ordenes/${ordenId}/cobrar`, {
     method: "POST",
-    headers: {Accept: "application/json"},
+    headers: headersConAuth(false),
   });
-
-  if(!response.ok){
-    let error = await response.json().catch(() => null);
-    throw new Error(error?.detail ?? `Error al cobrar orden #${ordenID}`);
-  }
-  return (await response.json()) as OrdenCreadaRespuesta;
-}
-
-export async function editarOrden(ordenID: number, contenido: CrearContenidoOrden): Promise<OrdenCreadaRespuesta>{
-  let response = await fetch(`${API_BASE_URL}/ordenes/${ordenID}`,{
-    method: "PUT",
-    headers:{
-      "Content-Type": "application/json",
-      Accept: "application/json",
-    },
-    body: JSON.stringify(contenido),
-  });
-  if(!response.ok){
-    let error = await response.json().catch(() => null);
-    throw new Error(error?.detail ?? `Error al actualizar orden #${ordenID}`);
-  }
-  return (await response.json()) as OrdenCreadaRespuesta;
+  return manejarRespuesta<{ Message: string }>(
+    respuesta,
+    "No se pudo cobrar la orden",
+  );
 }
 
 export async function cancelarOrden(
   ordenId: number,
-): Promise<OrdenCreadaRespuesta> {
-  const response = await fetch(`${API_BASE_URL}/ordenes/${ordenId}`, {
+): Promise<{ Message: string }> {
+  const respuesta = await fetch(`${API_BASE_URL}/ordenes/${ordenId}`, {
     method: "DELETE",
-    headers: { Accept: "application/json" },
+    headers: headersConAuth(false),
   });
-  if (!response.ok) {
-    const err = await response.json().catch(() => null);
-    throw new Error(err?.detail ?? `Error al cancelar orden #${ordenId}`);
-  }
-  return (await response.json()) as OrdenCreadaRespuesta;
+  return manejarRespuesta<{ Message: string }>(
+    respuesta,
+    "No se pudo cancelar la orden",
+  );
 }

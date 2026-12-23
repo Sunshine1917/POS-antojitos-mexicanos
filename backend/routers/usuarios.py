@@ -1,15 +1,39 @@
+import os
+import uuid
 import sqlite3
 from typing import Annotated
-from fastapi import APIRouter, Depends, HTTPException, status
+
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+    status,
+)
+from pydantic import ValidationError
+
 from db import get_db
 from dependencies import requerir_rol
-from schemas.usuarios import UsuarioCrear, UsuarioRespuesta, UsuarioEstadoActualizar
-from servicios.usuario_servicios import crear_usuario, actualizar_estado_usuario, listar_usuarios
+from schemas.usuarios import (
+    UsuarioCrear,
+    UsuarioRespuesta,
+    UsuarioEstadoActualizar,
+)
+from servicios.usuario_servicios import (
+    crear_usuario,
+    actualizar_estado_usuario,
+    listar_usuarios,
+)
 
 router = APIRouter(
     prefix="/usuarios",
     tags=["usuarios"],
 )
+
+CARPETA_AVATARES = "static/avatars"
+os.makedirs(CARPETA_AVATARES, exist_ok=True)
 
 
 @router.post(
@@ -18,13 +42,44 @@ router = APIRouter(
     status_code=status.HTTP_201_CREATED,
     dependencies=[Depends(requerir_rol("ADMINISTRADOR"))],
 )
-def registrar_usuario(
-    datos: UsuarioCrear,
+async def registrar_usuario(
     cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+    nombre: str = Form(...),
+    correo: str = Form(...),
+    password: str = Form(...),
+    rol: str = Form(...),
+    foto: UploadFile | None = File(None),
 ):
+    # 1. Validamos usando tu mismo schema Pydantic
+    try:
+        datos = UsuarioCrear(
+            Nombre=nombre,
+            Email=correo,
+            Password=password,
+            Rol=rol,
+        )
+    except ValidationError as e:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=e.errors(),
+        )
+
+    # 2. Guardamos la foto comprimida en disco (solo si el usuario subió una)
+    foto_url = None
+    ruta_destino = None
+
+    if foto:
+        nombre_archivo = f"{uuid.uuid4().hex}.webp"
+        ruta_destino = os.path.join(CARPETA_AVATARES, nombre_archivo)
+        contenido = await foto.read()
+        with open(ruta_destino, "wb") as f:
+            f.write(contenido)
+        foto_url = f"/static/avatars/{nombre_archivo}"
+
     exito = False
     try:
-        usuario = crear_usuario(cursor, datos)
+        # 3. Llamamos a tu servicio pasándole la ruta de la foto
+        usuario = crear_usuario(cursor, datos, foto_url=foto_url)
         cursor.connection.commit()
         exito = True
         return usuario
@@ -46,6 +101,10 @@ def registrar_usuario(
     finally:
         if not exito:
             cursor.connection.rollback()
+            # Si la BD falló (ej. correo duplicado), borramos la foto huérfana
+            if ruta_destino and os.path.exists(ruta_destino):
+                os.remove(ruta_destino)
+
 
 @router.get(
     "",

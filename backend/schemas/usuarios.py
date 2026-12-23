@@ -1,4 +1,5 @@
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
+from datetime import datetime
 
 class UsuarioCrear(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -14,7 +15,8 @@ class UsuarioRespuesta(BaseModel):
     Email: str
     Rol: str
     Activo: int
-    FechaCreacion: str
+    FechaCreacion: datetime
+    FotoURL: str | None = None 
 
 class UsuarioEstadoActualizar(BaseModel):
     model_config = ConfigDict(extra="forbid")

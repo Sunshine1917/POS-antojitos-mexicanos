@@ -10,6 +10,10 @@ import email from "./correo.svg"
 import candado from "./candado.svg"
 import ojoAbierto from "./ojo-abierto.svg"
 import ojoCerrado from "./ojo-cerrado.svg"
+import btnTrabajadores from "./btn-trabajadores.svg"
+import puesto from "./puesto.svg"
+import opciones from "./opciones.svg"
+import btnFotoUsuario from "./foto-usuario.svg"
 
 export const Icons = {
   editar,
@@ -24,4 +28,8 @@ export const Icons = {
   candado,
   ojoAbierto,
   ojoCerrado,
+  btnTrabajadores,
+  puesto,
+  opciones,
+  btnFotoUsuario,
 } as const;

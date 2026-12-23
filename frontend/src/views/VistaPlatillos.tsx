@@ -24,7 +24,7 @@ import {
   type OrdenRapidaConfig,
 } from "../config/accesosRapidos";
 
-interface VistaPlatillosProps {
+interface Props {
   ordenEditando?: ComandaDetalle | null;
   onCancelarEdicion?: () => void;
   onEdicionGuardada?: () => void;
@@ -34,7 +34,7 @@ export function VistaPlatillos({
   ordenEditando = null,
   onCancelarEdicion,
   onEdicionGuardada,
-}: VistaPlatillosProps) {
+}: Props) {
   const [categoriaActiva, setCategoriaActiva] = useState<CategoriaMenu>("Todos");
   const [busqueda, setBusqueda] = useState("");
 

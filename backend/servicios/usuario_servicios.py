@@ -4,7 +4,11 @@ from schemas.usuarios import UsuarioCrear
 from security import hashear_password
 
 
-def crear_usuario(cursor: sqlite3.Cursor, datos: UsuarioCrear) -> dict:
+def crear_usuario(
+    cursor: sqlite3.Cursor,
+    datos: UsuarioCrear,
+    foto_url: str | None = None,
+) -> dict:
     email_normalizado = datos.Email.strip().lower()
     rol_normalizado = datos.Rol.strip().upper()
 
@@ -20,10 +24,17 @@ def crear_usuario(cursor: sqlite3.Cursor, datos: UsuarioCrear) -> dict:
 
     cursor.execute(
         """
-        INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
-        VALUES (?, ?, ?, ?, 1, ?);
+        INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion, FotoURL)
+        VALUES (?, ?, ?, ?, 1, ?, ?);
         """,
-        (datos.Nombre.strip(), email_normalizado, password_hash, rol["RolID"], ahora),
+        (
+            datos.Nombre.strip(),
+            email_normalizado,
+            password_hash,
+            rol["RolID"],
+            ahora,
+            foto_url,
+        ),
     )
     usuario_id = cursor.lastrowid
 
@@ -34,7 +45,9 @@ def crear_usuario(cursor: sqlite3.Cursor, datos: UsuarioCrear) -> dict:
         "Rol": rol["Nombre"],
         "Activo": 1,
         "FechaCreacion": ahora,
+        "FotoURL": foto_url,
     }
+
 
 def listar_usuarios(cursor: sqlite3.Cursor) -> list[dict]:
     cursor.execute(
@@ -45,7 +58,8 @@ def listar_usuarios(cursor: sqlite3.Cursor) -> list[dict]:
             U.Email,
             R.Nombre AS Rol,
             U.Activo,
-            U.FechaCreacion
+            U.FechaCreacion,
+            U.FotoURL
         FROM USUARIO U
         INNER JOIN ROL R ON U.RolID = R.RolID
         ORDER BY U.UsuarioID ASC;
@@ -73,7 +87,8 @@ def actualizar_estado_usuario(
             U.Email,
             R.Nombre AS Rol,
             U.Activo,
-            U.FechaCreacion
+            U.FechaCreacion,
+            U.FotoURL
         FROM USUARIO U
         INNER JOIN ROL R ON U.RolID = R.RolID
         WHERE U.UsuarioID = ?;

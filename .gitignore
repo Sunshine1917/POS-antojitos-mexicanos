@@ -11,3 +11,6 @@ venv/
 
 backend/pruebas_locales
 .pytest_cache/
+
+crear_admin.py
+backend/static/

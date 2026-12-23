@@ -10,6 +10,7 @@ export const Colors = {
     brandDark: '#BA1517',
     brandAccent: '#FFB800',
     talaveraBlue: '#1B3B82',
+    talaveraBlueLight: '#274D9E',
 
     //Soportes
     bgScreen: '#FFFBEB',

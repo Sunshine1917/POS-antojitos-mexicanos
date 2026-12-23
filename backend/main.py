@@ -3,6 +3,7 @@ from dotenv import load_dotenv
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from routers import pago, menu, orden, auth, usuarios, reportes
 
 load_dotenv()
@@ -18,9 +19,13 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=[origen.strip() for origen in origenes_permitidos if origen.strip()],
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PUT", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
+
+# Servir archivos estáticos (fotos de perfil / avatares)
+os.makedirs("static/avatars", exist_ok=True)
+app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # Routers
 app.include_router(pago.router)

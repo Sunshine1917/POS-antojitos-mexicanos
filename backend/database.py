@@ -75,7 +75,8 @@ def inicializar_db(ruta_db: Path = DB_PATH) -> None:
                 PasswordHash TEXT NOT NULL,
                 RolID INTEGER NOT NULL REFERENCES ROL(RolID),
                 Activo INTEGER NOT NULL DEFAULT 1,
-                FechaCreacion DATETIME NOT NULL
+                FechaCreacion DATETIME NOT NULL,
+                FotoURL TEXT
                 );
                 """)
         print('Table is created succesfully')

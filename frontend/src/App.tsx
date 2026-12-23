@@ -3,21 +3,24 @@ import type { ComandaDetalle } from "./api/ordenes";
 import { HeaderPOS } from "./components/HeaderPOS";
 import { NavInferiorPOS, type VistaPOS } from "./components/NavInferiorPOS";
 import { Colors } from "./constants/Colors";
-import {VistaBienvenida} from "./views/VistaBienvenida"
+import { VistaBienvenida } from "./views/VistaBienvenida"
 import { VistaOrdenesAbiertas } from "./views/VistaOrdenesAbiertas";
 import { VistaPlatillos } from "./views/VistaPlatillos";
+import { VistaUsuarios } from "./views/VistaUsuarios"
 
 type PantallaApp = "bienvenida" | "login" | "pos";
 
 export function App() {
   const [pantalla, setPantalla] = useState<PantallaApp>("bienvenida");
   const [vistaActiva, setVistaActiva] = useState<VistaPOS>("ordenes");
+  const [modalUsuarioAbierto, setModalUsuarioAbierto] = useState(false);
   const [ordenEditando, setOrdenEditando] = useState<ComandaDetalle | null>(
     null,
   );
 
   function iniciarNuevaOrden() {
     setOrdenEditando(null);
+    setModalUsuarioAbierto(false);
     setVistaActiva("platillos");
   }
 
@@ -33,8 +36,8 @@ export function App() {
 
   // 1. Pantalla de Bienvenida
   if (pantalla === "bienvenida") {
-  return <VistaBienvenida onIniciarSesion={() => setPantalla("pos")} />;
-}
+    return <VistaBienvenida onIniciarSesion={() => setPantalla("pos")} />;
+  }
 
   return (
     <div
@@ -48,11 +51,20 @@ export function App() {
         subtitulo={
           vistaActiva === "ordenes"
             ? "Ordenes abiertas"
-            : ordenEditando
-              ? `Editando #${ordenEditando.OrdenID}`
-              : "Platillos"
+            : vistaActiva === "trabajadores"
+              ? "Trabajadores"
+              : ordenEditando
+                ? `Editando #${ordenEditando.OrdenID}`
+                : "Platillos"
         }
-        onNuevaOrden={iniciarNuevaOrden}
+        textoBoton={vistaActiva === "trabajadores" ? "Nuevo" : "Nueva"}
+        onNuevaOrden={() => {
+          if (vistaActiva === "trabajadores") {
+            setModalUsuarioAbierto(true);
+          } else {
+            iniciarNuevaOrden();
+          }
+        }}
       />
 
       <main
@@ -60,6 +72,11 @@ export function App() {
       >
         {vistaActiva === "ordenes" ? (
           <VistaOrdenesAbiertas onEditarOrden={iniciarEdicionOrden} />
+        ) : vistaActiva === "trabajadores" ? (
+          <VistaUsuarios
+            modalAbierto={modalUsuarioAbierto}
+            onCerrarModal={() => setModalUsuarioAbierto(false)}
+          />
         ) : (
           <VistaPlatillos
             ordenEditando={ordenEditando}
@@ -73,6 +90,7 @@ export function App() {
         vistaActiva={vistaActiva}
         onCambiarVista={(vista) => {
           if (vista === "ordenes") setOrdenEditando(null);
+          setModalUsuarioAbierto(false);
           setVistaActiva(vista);
         }}
       />
