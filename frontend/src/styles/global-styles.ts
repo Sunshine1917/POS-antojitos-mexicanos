@@ -467,6 +467,7 @@ export const globalStyles = {
     borderRadius: "14px",
     border: `1.5px solid ${Colors.talaveraBlue}`,
     backgroundColor: Colors.bgCard,
+    position: "relative",
   },
 
   modalItemInfo: {
@@ -547,6 +548,9 @@ export const globalStyles = {
   },
 
   modalBotonQuitar: {
+    position: "absolute",
+    top: "12px",
+    right: "12px",
     marginLeft: "4px",
     border: "none",
     backgroundColor: "transparent",

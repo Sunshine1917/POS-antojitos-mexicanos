@@ -87,6 +87,15 @@ export function ModalResumenOrden({
               return (
                 <div key={item.comandaID} style={globalStyles.modalRenglonItem}>
                   <div style={globalStyles.modalItemInfo}>
+                    <button
+                      type="button"
+                      onClick={() => onEliminaPlatillo(item.comandaID)}
+                      disabled={enviando}
+                      aria-label={`Eliminar ${item.NombrePlatillo}`}
+                      style={globalStyles.modalBotonQuitar}
+                    >
+                      Quitar
+                    </button>
                     <div style={globalStyles.modalItemNombre}>{item.NombrePlatillo}</div>
 
                     {item.Modificadores.map((mod) => (
@@ -143,16 +152,6 @@ export function ModalResumenOrden({
                       style={globalStyles.modalBotonMas}
                     >
                       +
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => onEliminaPlatillo(item.comandaID)}
-                      disabled={enviando}
-                      aria-label={`Eliminar ${item.NombrePlatillo}`}
-                      style={globalStyles.modalBotonQuitar}
-                    >
-                      Quitar
                     </button>
                   </div>
                 </div>
