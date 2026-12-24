@@ -1,3 +1,12 @@
+from typing import Annotated, Literal
+from fastapi import APIRouter, HTTPException, Depends, Query
+from servicios.orden_servicios import (
+    guardar_contenido_orden,
+    actualizar_orden,
+    listar_ordenes_por_estado,
+    cobrar_orden,
+)
+
 from errores import (
     ErrorIdNoEncontrado,
     ErrorPadreInexistente,
@@ -19,12 +28,6 @@ from servicios.arbol_orden import (
     ensamblaje_primera_pasada,
     ensamblaje_segunda_pasada,
     calcular_precio_nodo,
-)
-from servicios.orden_servicios import (
-    guardar_contenido_orden,
-    actualizar_orden,
-    listar_ordenes_abiertas,
-    cobrar_orden,
 )
 from dependencies import requerir_rol
 
@@ -214,12 +217,23 @@ def generar_ticket(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_
     "",
     response_model=list[OrdenAbiertaRespuesta],
     status_code=200,
-    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINA"))],
 )
-def devolver_ordenes_abiertas(
+def devolver_ordenes(
     cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
+    usuario_actual: Annotated[
+        dict, Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINA"))
+    ],
+    estado: Literal["ABIERTA", "PAGADA", "CANCELADA"] = Query(default="ABIERTA"),
 ):
-    return listar_ordenes_abiertas(cursor)
+    rol = str(usuario_actual.get("rol", "")).upper()
+
+    if estado == "CANCELADA" and rol != "ADMINISTRADOR":
+        raise HTTPException(
+            status_code=403,
+            detail="Solo el administrador puede ver órdenes canceladas",
+        )
+
+    return listar_ordenes_por_estado(cursor, estado)
 
     # ======= PUT =======
 

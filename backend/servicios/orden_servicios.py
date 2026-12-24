@@ -44,7 +44,9 @@ def guardar_contenido_orden(cursor, orden_id: int, platillos: list[Pedido]) -> i
         detalle_id = cursor.lastrowid
 
         for modificador_id in platillo.Modificador:
-            precio_modificacion = search_modificador(cursor, platillo.Platillo ,modificador_id)
+            precio_modificacion = search_modificador(
+                cursor, platillo.Platillo, modificador_id
+            )
             precio_total = (precio_modificacion * cantidad) + precio_total
 
             insert_orden_detalle_modificador = """
@@ -88,25 +90,19 @@ def actualizar_orden(cursor, orden_id: int, comanda: Orden):
     return total
 
 
-def listar_ordenes_abiertas(cursor):
-    """
-    To-Do
-    * Recibe: conexión a la base de datos.
-    * Acciónes: Devuelve ordenes unicamente con el estado de 'ABIERTA' en un orden de FIFO
-    * Devuelve: Un modelo de respuesta con las ordenes
-    """
+def listar_ordenes_por_estado(cursor, estado: str = "ABIERTA"):
+    orden_sql = "ASC" if estado == "ABIERTA" else "DESC"
     cursor.execute(
-        """
-        SELECT OrdenID, NombreCliente, FechaHora, Total
-        FROM ORDEN WHERE Estado = ?
-        ORDER BY FechaHora, OrdenID ASC;
+        f"""
+        SELECT OrdenID, NombreCliente, FechaHora, Total, Estado
+        FROM ORDEN
+        WHERE Estado = ?
+        ORDER BY FechaHora {orden_sql}, OrdenID {orden_sql};
         """,
-        ("ABIERTA",),
+        (estado,),
     )
+    return cursor.fetchall()
 
-    resultado = cursor.fetchall()
-
-    return resultado
 
 def cobrar_orden(cursor, orden_id: int):
     cursor.execute(
@@ -123,6 +119,6 @@ def cobrar_orden(cursor, orden_id: int):
 
     cursor.execute(
         "UPDATE ORDEN SET Estado = ? WHERE OrdenID = ?;",
-        ("PAGADA",orden_id),
+        ("PAGADA", orden_id),
     )
     return row["Total"]

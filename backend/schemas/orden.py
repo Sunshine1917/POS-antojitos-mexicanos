@@ -69,3 +69,4 @@ class OrdenAbiertaRespuesta(BaseModel):
      NombreCliente: str = Field(min_length=1)
      FechaHora: dt.datetime
      Total: Dinero
+     Estado:str
