@@ -4,26 +4,28 @@ import { Colors } from "../constants/Colors";
 export const globalStyles = {
   tarjetaOrden: {
     backgroundColor: Colors.bgCard,
-    border: `1.5px solid ${Colors.talaveraBlue}`,
+    border: `1px solid ${Colors.talaveraBlue}`,
     borderRadius: "20px",
-    padding: "16pt",
+    padding: "10pt",
     display: "flex",
     flexDirection: "column",
     gap: "12pt",
+    position: "relative",
+    boxShadow: "0px 2px 8px 0px rgba(51, 16, 11, 0.3)",
   },
 
   tarjetaHeader: {
     display: "flex",
     justifyContent: "space-between",
     alignItems: "center",
-    padding: "14pt",
+    padding: "22pt 12pt 12pt 12pt",
     gap: "12pt",
   },
 
   tarjetaInfoGrupo: {
     display: "flex",
     alignItems: "center",
-    gap: "10pt",
+    gap: "12pt",
   },
 
   badgeOrden: {
@@ -85,7 +87,7 @@ export const globalStyles = {
     backgroundColor: Colors.talaveraBlue,
     border: `3px solid ${Colors.brandAccent}`,
     borderRadius: "0 0 24px 24px",
-    boxShadow: "0px 2px 8px 0px rgba(51, 16, 11, 0.9)",
+    boxShadow: "0px 2px 8px 0px rgba(51, 16, 11, 0.5)",
     padding: "11px 16px",
     minHeight: "64px",
     display: "flex",
@@ -133,7 +135,7 @@ export const globalStyles = {
     transition: "opacity 0.12s ease, transform 0.1s ease",
   },
 
-  navFlotanteContenedor:{
+  navFlotanteContenedor: {
     position: "fixed",
     bottom: "20px",
     left: "50%",
@@ -159,7 +161,7 @@ export const globalStyles = {
     transition: "background-color 0.15s ease, border-color 0.15s ease",
   },
 
-  navFlotanteBoton:{
+  navFlotanteBoton: {
     backgroundColor: "transparent",
     border: "none",
     padding: 0,
@@ -184,7 +186,7 @@ export const globalStyles = {
     border: `1.5px solid ${Colors.talaveraBlue}`,
     borderRadius: "52px",
     padding: "10pt 12pt",
-    marginBottom: "12px"
+    marginBottom: "12px",
   },
 
   buscadorInput: {
@@ -204,6 +206,7 @@ export const globalStyles = {
     WebkitOverflowScrolling: "touch",
     paddingBottom: "4pt",
     scrollbarWidth: "none",
+    marginBottom: "18px",
   },
 
   categoriaPill: {
@@ -232,33 +235,32 @@ export const globalStyles = {
     whiteSpace: "nowrap",
   },
 
-  catalogoVacio:{
+  catalogoVacio: {
     textAlign: "center",
     color: Colors.textMuted,
     marginTop: "24px",
-    fontSize:"15px",
+    fontSize: "15px",
   },
 
-  catalogoGrid:{
+  catalogoGrid: {
     display: "grid",
     gridTemplateColumns: "repeat(2, minmax(0, 1fr))",
     gap: "12px",
     marginTop: "14px",
   },
 
-
   platilloCard: {
     display: "flex",
     backgroundColor: Colors.bgCard,
-    border: `1.5px solid ${Colors.talaveraBlue}`,
+    border: `1px solid ${Colors.talaveraBlue}`,
     color: Colors.textDark,
     textAlign: "left",
-    cursor:"pointer",
+    cursor: "pointer",
     borderRadius: "16px",
     padding: "10pt",
     flexDirection: "column",
     gap: "8pt",
-    boxShadow: "0 2px 6px rgba(0,0,0,0.7)",
+    boxShadow: "0 2px 6px rgba(0,0,0,0.4)",
   },
 
   platilloImagenPlaceholder: {
@@ -804,14 +806,17 @@ export const globalStyles = {
   tarjetaHeaderAcciones: {
     display: "flex",
     alignItems: "center",
-    gap: "10px",
+    gap: "12px",
   },
 
   botonEliminarOrden: {
+    position: "absolute",
+    top: "12px",
+    right: "12px",
     width: "32px",
     height: "32px",
     borderRadius: "50%",
-    border: `1.5px solid ${Colors.brandPrimary}`,
+    border: `1px solid ${Colors.brandPrimary}`,
     backgroundColor: Colors.bgCard,
     color: Colors.brandPrimary,
     fontWeight: "bold",

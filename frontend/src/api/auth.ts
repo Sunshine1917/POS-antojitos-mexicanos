@@ -36,3 +36,18 @@ export async function iniciarSesion(
 export function obtenerToken(): string | null {
   return localStorage.getItem("token");
 }
+
+export function obtenerRolActual(): string | null {
+  const token = obtenerToken();
+  if (!token) return null;
+
+  try {
+    const payloadBase64 = token.split(".")[1];
+    if (!payloadBase64) return null;
+    const base64 = payloadBase64.replace(/-/g, "+").replace(/_/g, "/");
+    const json = JSON.parse(atob(base64));
+    return (json.rol ?? json.Rol ?? json.puesto ?? json.role ?? null)?.toUpperCase() ?? null;
+  } catch {
+    return null;
+  }
+}

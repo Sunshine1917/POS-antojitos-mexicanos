@@ -1,4 +1,5 @@
-import type { OrdenAbierta } from "../api/ordenes";
+import type { CSSProperties } from "react";
+import type { EstadoOrden, OrdenAbierta } from "../api/ordenes";
 import { globalStyles } from "../styles/global-styles";
 import { BotonAccionPOS } from "./BotonAccionPOS";
 import { Icons } from "../assets/icons";
@@ -12,6 +13,32 @@ interface Props {
   onCobrar: (orden: OrdenAbierta) => void;
   onEliminar: (orden: OrdenAbierta) => void;
 }
+
+const BADGE_POR_ESTADO: Record<
+  EstadoOrden,
+  { texto: string; estilo: CSSProperties }
+> = {
+  ABIERTA: {
+    texto: "Abierta",
+    estilo: globalStyles.estadoAbierta,
+  },
+  PAGADA: {
+    texto: "Pagada",
+    estilo: {
+      ...globalStyles.estadoAbierta,
+      color: "#1B7A3E",
+      backgroundColor: "#E6F4EA",
+    },
+  },
+  CANCELADA: {
+    texto: "Cancelada",
+    estilo: {
+      ...globalStyles.estadoAbierta,
+      color: "#A61C1C",
+      backgroundColor: "#FCE8E6",
+    },
+  },
+};
 
 function formatearHora(fechaISO: string): string {
   const fecha = new Date(fechaISO);
@@ -33,9 +60,24 @@ export const TarjetaOrdenActivas = ({
   onCobrar,
   onEliminar,
 }: Props) => {
+  const esAbierta = orden.Estado === "ABIERTA";
+  const badge = BADGE_POR_ESTADO[orden.Estado] ?? BADGE_POR_ESTADO.ABIERTA;
+
   return (
     <article style={globalStyles.tarjetaOrden}>
       {/* Número de turno visual, Cliente/Folio/Hora/Estado, Total y Botón Cancelar */}
+      {esAbierta && (
+            <button
+              type="button"
+              disabled={deshabilitado}
+              onClick={() => onEliminar(orden)}
+              style={globalStyles.botonEliminarOrden}
+              aria-label={`Cancelar orden #${orden.OrdenID}`}
+              title="Cancelar orden"
+            >
+              ✕
+            </button>
+          )}
       <div style={globalStyles.tarjetaHeader}>
         <div style={globalStyles.tarjetaInfoGrupo}>
           <span style={globalStyles.badgeOrden}>{numeroTurno}</span>
@@ -43,36 +85,28 @@ export const TarjetaOrdenActivas = ({
           <div style={globalStyles.modalItemInfo}>
             <div style={globalStyles.clienteNombre}>{orden.NombreCliente}</div>
             <div style={globalStyles.clienteSubtexto}>
-              Folio #{orden.OrdenID} · {formatearHora(orden.FechaHora)}{" "}
-              <span style={globalStyles.estadoAbierta}>Abierta</span>
+                {formatearHora(orden.FechaHora)}{" "}
+              <span style={badge.estilo}>{badge.texto}</span>
             </div>
           </div>
         </div>
 
         <div style={globalStyles.tarjetaHeaderAcciones}>
           <span style={globalStyles.ordenTotal}>${orden.Total}</span>
-          <button
-            type="button"
-            disabled={deshabilitado}
-            onClick={() => onEliminar(orden)}
-            style={globalStyles.botonEliminarOrden}
-            aria-label={`Cancelar orden #${orden.OrdenID}`}
-            title="Cancelar orden"
-          >
-            ✕
-          </button>
         </div>
       </div>
 
-      {/* Botones de Editar, Comanda y Cobrar */}
+      {/* Botones de acción según el estado de la orden */}
       <div style={globalStyles.filaBotones}>
-        <BotonAccionPOS
-          label="Editar"
-          icon={Icons.editar}
-          altIcon="Boton de editar"
-          variante="amarillo"
-          onPress={() => onEditar(orden)}
-        />
+        {esAbierta && (
+          <BotonAccionPOS
+            label="Editar"
+            icon={Icons.editar}
+            altIcon="Boton de editar"
+            variante="amarillo"
+            onPress={() => onEditar(orden)}
+          />
+        )}
         <BotonAccionPOS
           label="Comanda"
           icon={Icons.comanda}
@@ -80,13 +114,15 @@ export const TarjetaOrdenActivas = ({
           variante="blanco"
           onPress={() => onVerComanda(orden)}
         />
-        <BotonAccionPOS
-          label="Cobrar"
-          icon={Icons.cobrar}
-          altIcon="Boton de cobrar"
-          variante="rojo"
-          onPress={() => onCobrar(orden)}
-        />
+        {esAbierta && (
+          <BotonAccionPOS
+            label="Cobrar"
+            icon={Icons.cobrar}
+            altIcon="Boton de cobrar"
+            variante="rojo"
+            onPress={() => onCobrar(orden)}
+          />
+        )}
       </div>
     </article>
   );

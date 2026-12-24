@@ -6,6 +6,16 @@ const API_BASE_URL = (
 
 // --- Tipos ---
 
+export type EstadoOrden = "ABIERTA" | "PAGADA" | "CANCELADA";
+
+export interface OrdenAbierta {
+  OrdenID: number;
+  NombreCliente: string;
+  Total: number;
+  Estado: EstadoOrden;
+  FechaHora: string;
+}
+
 export interface ContenidoPedido {
   Platillo: number;
   Cantidad: number;
@@ -21,14 +31,6 @@ export interface CrearContenidoOrden {
 export interface RespuestaCrearOrden {
   OrdenID: number;
   Message: string;
-}
-
-export interface OrdenAbierta {
-  OrdenID: number;
-  NombreCliente: string;
-  Total: number;
-  Estado: string;
-  FechaCreacion: string;
 }
 
 export interface ComandaDetalle {
@@ -89,13 +91,6 @@ async function manejarRespuesta<T>(
 
 // --- Mapper de items del carrito/comanda al payload del backend ---
 
-export interface ContenidoPedido {
-  Platillo: number;
-  Cantidad: number;
-  Notas: string;
-  Contiene: ContenidoPedido[];
-}
-
 export function mapearPedido(item: {
   PlatilloID: number;
   Cantidad: number;
@@ -112,14 +107,19 @@ export function mapearPedido(item: {
 
 // --- Endpoints ---
 
-export async function obtenerOrdenesAbiertas(): Promise<OrdenAbierta[]> {
-  const respuesta = await fetch(`${API_BASE_URL}/ordenes`, {
-    method: "GET",
-    headers: headersConAuth(false),
-  });
+export async function obtenerOrdenesAbiertas(
+  estado: EstadoOrden = "ABIERTA",
+): Promise<OrdenAbierta[]> {
+  const respuesta = await fetch(
+    `${API_BASE_URL}/ordenes?estado=${encodeURIComponent(estado)}`,
+    {
+      method: "GET",
+      headers: headersConAuth(false),
+    },
+  );
   return manejarRespuesta<OrdenAbierta[]>(
     respuesta,
-    "No se pudieron cargar las órdenes abiertas",
+    "No se pudieron cargar las órdenes",
   );
 }
 

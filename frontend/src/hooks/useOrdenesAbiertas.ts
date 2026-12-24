@@ -1,7 +1,11 @@
 import { useState, useEffect, useCallback } from "react";
-import { obtenerOrdenesAbiertas, type OrdenAbierta } from "../api/ordenes";
+import {
+  obtenerOrdenesAbiertas,
+  type EstadoOrden,
+  type OrdenAbierta,
+} from "../api/ordenes";
 
-export const useOrdenesAbiertas = () => {
+export const useOrdenesAbiertas = (estado: EstadoOrden = "ABIERTA") => {
   const [ordenes, setOrdenes] = useState<OrdenAbierta[]>([]);
   const [cargando, setCargando] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
@@ -9,7 +13,7 @@ export const useOrdenesAbiertas = () => {
   const cargarOrdenes = useCallback(async () => {
     setCargando(true);
     try {
-      const datos = await obtenerOrdenesAbiertas();
+      const datos = await obtenerOrdenesAbiertas(estado);
       setOrdenes(datos);
       setError(null);
     } catch (error: unknown) {
@@ -19,7 +23,7 @@ export const useOrdenesAbiertas = () => {
     } finally {
       setCargando(false);
     }
-  }, []);
+  }, [estado]);
 
   useEffect(() => {
     cargarOrdenes();
