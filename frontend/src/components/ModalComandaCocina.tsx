@@ -2,7 +2,7 @@ import type { ComandaDetalle, NodoPlatilloDetalle } from "../api/ordenes";
 import { Colors } from "../constants/Colors";
 import { globalStyles } from "../styles/global-styles";
 
-interface ModalComandaCocinaProps {
+interface ModalComandaCOCINEROProps {
   comanda: ComandaDetalle | null;
   onCerrar: () => void;
 }
@@ -36,7 +36,7 @@ function obtenerNombreModificador(mod: unknown): string {
   ).trim();
 }
 
-function RenderNodoCocina({
+function RenderNodoCOCINERO({
   nodo,
   nivel = 0,
 }: {
@@ -83,7 +83,7 @@ function RenderNodoCocina({
         </div>
       ))}
 
-      {/* Notas especiales para cocina */}
+      {/* Notas especiales para COCINERO */}
       {notas && (
         <div
           style={{
@@ -99,7 +99,7 @@ function RenderNodoCocina({
 
       {/* Platillos incluidos (Contiene) */}
       {hijos.map((hijo, idx) => (
-        <RenderNodoCocina
+        <RenderNodoCOCINERO
           key={`${hijo.DetalleID ?? hijo.PlatilloID}-${idx}`}
           nodo={hijo}
           nivel={nivel + 1}
@@ -109,10 +109,10 @@ function RenderNodoCocina({
   );
 }
 
-export function ModalComandaCocina({
+export function ModalComandaCOCINERO({
   comanda,
   onCerrar,
-}: ModalComandaCocinaProps) {
+}: ModalComandaCOCINEROProps) {
   if (!comanda) return null;
 
   return (
@@ -122,7 +122,7 @@ export function ModalComandaCocina({
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        aria-labelledby="titulo-comanda-cocina"
+        aria-labelledby="titulo-comanda-COCINERO"
       >
         {/* Encabezado de comanda */}
         {/* Encabezado centrado de comanda */}
@@ -146,10 +146,10 @@ export function ModalComandaCocina({
                 letterSpacing: "0.06em",
               }}
             >
-              COMANDA DE COCINA · FOLIO {comanda.OrdenID}
+              COMANDA DE COCINERO · FOLIO {comanda.OrdenID}
             </div>
             <h2
-              id="titulo-comanda-cocina"
+              id="titulo-comanda-COCINERO"
               style={{
                 ...globalStyles.modalTitulo,
                 fontSize: "17pt",
@@ -181,7 +181,7 @@ export function ModalComandaCocina({
           </button>
         </div>
 
-        {/* Cuerpo de la comanda para cocina */}
+        {/* Cuerpo de la comanda para COCINERO */}
         <div style={globalStyles.modalListaScroll}>
           {comanda.Platillos.length === 0 ? (
             <p style={globalStyles.modalTextoVacio}>
@@ -194,7 +194,7 @@ export function ModalComandaCocina({
                   key={`${platillo.DetalleID ?? platillo.PlatilloID}-${index}`}
                   style={globalStyles.detalleNodoTarjeta}
                 >
-                  <RenderNodoCocina nodo={platillo} />
+                  <RenderNodoCOCINERO nodo={platillo} />
                 </div>
               ))}
             </div>

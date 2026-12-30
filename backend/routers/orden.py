@@ -140,7 +140,7 @@ def cobrar_pedido(
     "/{orden_id}/comanda",
     response_model=ComandaRespuesta,
     status_code=200,
-    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINA"))],
+    dependencies=[Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINERO"))],
 )
 def generar_comanda(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_db)]):
     try:
@@ -221,7 +221,7 @@ def generar_ticket(orden_id: int, cursor: Annotated[sqlite3.Cursor, Depends(get_
 def devolver_ordenes(
     cursor: Annotated[sqlite3.Cursor, Depends(get_db)],
     usuario_actual: Annotated[
-        dict, Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINA"))
+        dict, Depends(requerir_rol("ADMINISTRADOR", "MESERO", "COCINERO"))
     ],
     estado: Literal["ABIERTA", "PAGADA", "CANCELADA"] = Query(default="ABIERTA"),
 ):
@@ -232,7 +232,7 @@ def devolver_ordenes(
             status_code=403,
             detail="Solo el administrador puede ver órdenes canceladas",
         )
- 
+
     return listar_ordenes_por_estado(cursor, estado)
 
     # ======= PUT =======

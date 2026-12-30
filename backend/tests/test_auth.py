@@ -19,7 +19,7 @@ def db_auth(tmp_path):
 
     conexion.executemany(
         "INSERT INTO ROL (Nombre) VALUES (?);",
-        [("ADMINISTRADOR",), ("MESERO",), ("COCINA",)],
+        [("ADMINISTRADOR",), ("MESERO",), ("COCINERO",)],
     )
     rol_admin_id = conexion.execute(
         "SELECT RolID FROM ROL WHERE Nombre = 'ADMINISTRADOR';"
@@ -31,14 +31,28 @@ def db_auth(tmp_path):
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, ?, ?);
         """,
-        ("Ana Admin", "admin@pos.com", hashear_password("Secret123!"), rol_admin_id, 1, hora),
+        (
+            "Ana Admin",
+            "admin@pos.com",
+            hashear_password("Secret123!"),
+            rol_admin_id,
+            1,
+            hora,
+        ),
     )
     conexion.execute(
         """
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, ?, ?);
         """,
-        ("Luis Inactivo", "inactivo@pos.com", hashear_password("Secret123!"), rol_admin_id, 0, hora),
+        (
+            "Luis Inactivo",
+            "inactivo@pos.com",
+            hashear_password("Secret123!"),
+            rol_admin_id,
+            0,
+            hora,
+        ),
     )
     conexion.commit()
 

@@ -19,7 +19,7 @@ def db_usuarios(tmp_path):
 
     conexion.executemany(
         "INSERT INTO ROL (Nombre) VALUES (?);",
-        [("ADMINISTRADOR",), ("MESERO",), ("COCINA",)],
+        [("ADMINISTRADOR",), ("MESERO",), ("COCINERO",)],
     )
     rol_admin_id = conexion.execute(
         "SELECT RolID FROM ROL WHERE Nombre = 'ADMINISTRADOR';"
@@ -34,14 +34,26 @@ def db_usuarios(tmp_path):
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, 1, ?);
         """,
-        ("Ana Admin", "admin@pos.com", hashear_password("Secret123!"), rol_admin_id, ahora),
+        (
+            "Ana Admin",
+            "admin@pos.com",
+            hashear_password("Secret123!"),
+            rol_admin_id,
+            ahora,
+        ),
     )
     conexion.execute(
         """
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, 1, ?);
         """,
-        ("Juan Mesero", "mesero@pos.com", hashear_password("Secret123!"), rol_mesero_id, ahora),
+        (
+            "Juan Mesero",
+            "mesero@pos.com",
+            hashear_password("Secret123!"),
+            rol_mesero_id,
+            ahora,
+        ),
     )
     conexion.commit()
 
@@ -77,18 +89,19 @@ def test_admin_crea_usuario_exitosamente(cliente_usuarios):
     headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")
     resp = cliente_usuarios.post(
         "/usuarios",
-        json={
-            "Nombre": "Pedro Cocina",
-            "Email": "PEDRO@POS.COM",
-            "Password": "PasswordSegura123",
-            "Rol": "cocina",
+        data={
+            "nombre": "Pedro COCINERO",
+            "correo": "PEDRO@POS.COM",
+            "password": "PasswordSegura123",
+            "rol": "COCINERO",
         },
         headers=headers,
     )
+    print("RESPUESTA 422:", resp.json())
     assert resp.status_code == 201
     datos = resp.json()
     assert datos["Email"] == "pedro@pos.com"
-    assert datos["Rol"] == "COCINA"
+    assert datos["Rol"] == "COCINERO"
     assert datos["Activo"] == 1
     assert "PasswordHash" not in datos
     assert "Password" not in datos
@@ -98,11 +111,11 @@ def test_crear_usuario_email_duplicado_devuelve_409(cliente_usuarios):
     headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")
     resp = cliente_usuarios.post(
         "/usuarios",
-        json={
-            "Nombre": "Otro Mesero",
-            "Email": "mesero@pos.com",
-            "Password": "PasswordSegura123",
-            "Rol": "MESERO",
+        data={
+            "nombre": "Otro Mesero",
+            "correo": "mesero@pos.com",
+            "password": "PasswordSegura123",
+            "rol": "MESERO",
         },
         headers=headers,
     )
@@ -113,11 +126,11 @@ def test_crear_usuario_rol_inexistente_devuelve_400(cliente_usuarios):
     headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")
     resp = cliente_usuarios.post(
         "/usuarios",
-        json={
-            "Nombre": "Alguien",
-            "Email": "nuevo@pos.com",
-            "Password": "PasswordSegura123",
-            "Rol": "GERENTE",
+        data={
+            "nombre": "Alguien",
+            "correo": "nuevo@pos.com",
+            "password": "PasswordSegura123",
+            "rol": "GERENTE",
         },
         headers=headers,
     )
@@ -137,6 +150,7 @@ def test_mesero_no_puede_crear_usuarios_devuelve_403(cliente_usuarios):
         headers=headers,
     )
     assert resp.status_code == 403
+
 
 def test_admin_lista_usuarios_sin_password_hash(cliente_usuarios):
     headers = obtener_headers(cliente_usuarios, "admin@pos.com", "Secret123!")

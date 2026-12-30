@@ -19,7 +19,7 @@ def db_reportes(tmp_path):
 
     conexion.executemany(
         "INSERT INTO ROL (Nombre) VALUES (?);",
-        [("ADMINISTRADOR",), ("MESERO",), ("COCINA",)],
+        [("ADMINISTRADOR",), ("MESERO",), ("COCINERO",)],
     )
     rol_admin_id = conexion.execute(
         "SELECT RolID FROM ROL WHERE Nombre = 'ADMINISTRADOR';"
@@ -34,14 +34,26 @@ def db_reportes(tmp_path):
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, 1, ?);
         """,
-        ("Ana Admin", "admin@pos.com", hashear_password("Secret123!"), rol_admin_id, ahora),
+        (
+            "Ana Admin",
+            "admin@pos.com",
+            hashear_password("Secret123!"),
+            rol_admin_id,
+            ahora,
+        ),
     )
     conexion.execute(
         """
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, 1, ?);
         """,
-        ("Juan Mesero", "mesero@pos.com", hashear_password("Secret123!"), rol_mesero_id, ahora),
+        (
+            "Juan Mesero",
+            "mesero@pos.com",
+            hashear_password("Secret123!"),
+            rol_mesero_id,
+            ahora,
+        ),
     )
 
     # Órdenes de prueba: 2 PAGADA en rango, 1 ABIERTA, 1 CANCELADA, 1 fuera de rango

@@ -255,7 +255,7 @@ export function ModalPersonalizarPlatillo({
       aria-labelledby="titulo-personalizar"
     >
       <div style={globalStyles.modalContenedorScroll}
-      onClick={(e) => e.stopPropagation()}>
+        onClick={(e) => e.stopPropagation()}>
         {/* Encabezado */}
         <div style={globalStyles.modalHeader}>
           <div>
@@ -455,7 +455,7 @@ export function ModalPersonalizarPlatillo({
         {/* Notas Especiales - oculto en bebidas */}
         {!ocultarExtrasYNotas && (
           <label htmlFor="notas-platillo" style={globalStyles.modalLabelCliente}>
-            Notas para cocina
+            Notas para COCINERO
             <input
               id="notas-platillo"
               type="text"

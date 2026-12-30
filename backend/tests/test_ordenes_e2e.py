@@ -48,13 +48,13 @@ def db_e2e(tmp_path):
     )
     conexion.executemany(
         "INSERT INTO ROL (Nombre) VALUES (?);",
-        [("ADMINISTRADOR",), ("MESERO",), ("COCINA",)],
+        [("ADMINISTRADOR",), ("MESERO",), ("COCINERO",)],
     )
     rol_admin_id = conexion.execute(
         "SELECT RolID FROM ROL WHERE Nombre = 'ADMINISTRADOR';"
     ).fetchone()["RolID"]
-    rol_cocina_id = conexion.execute(
-        "SELECT RolID FROM ROL WHERE Nombre = 'COCINA';"
+    rol_COCINERO_id = conexion.execute(
+        "SELECT RolID FROM ROL WHERE Nombre = 'COCINERO';"
     ).fetchone()["RolID"]
 
     ahora = dt.datetime.now(dt.timezone.utc).isoformat()
@@ -79,9 +79,9 @@ def db_e2e(tmp_path):
         """,
         (
             "Cocinero E2E",
-            "cocina@e2e.com",
+            "cocinero@e2e.com",
             hashear_password("Secret123!"),
-            rol_cocina_id,
+            rol_COCINERO_id,
             1,
             ahora,
         ),
@@ -299,7 +299,7 @@ def test_get_ordenes_devuelve_solo_abiertas_en_orden_fifo_y_total_como_texto(
     assert [orden["Total"] for orden in datos] == ["45.00", "99.05", "125.50"]
     assert all(isinstance(orden["Total"], str) for orden in datos)
 
-    assert all("Estado" not in orden for orden in datos)
+    assert all(orden["Estado"] == "ABIERTA" for orden in datos)
 
 
 def test_get_comanda_devuelve_jerarquia_y_nombres_esperados(cliente_e2e):
@@ -485,6 +485,7 @@ def test_post_orden_combinacion_invalida_devuelve_422(cliente_e2e, db_e2e):
     cursor.execute("SELECT COUNT(*) AS total FROM ORDEN;")
     assert cursor.fetchone()["total"] == 0
 
+
 def test_ordenes_sin_token_responde_401(db_e2e):
     def override_get_db():
         cursor = db_e2e.cursor()
@@ -499,7 +500,7 @@ def test_ordenes_sin_token_responde_401(db_e2e):
     app.dependency_overrides.pop(get_db, None)
 
 
-def test_cocina_no_puede_cobrar_pero_si_ver_ordenes(db_e2e):
+def test_COCINERO_no_puede_cobrar_pero_si_ver_ordenes(db_e2e):
     def override_get_db():
         cursor = db_e2e.cursor()
         try:
@@ -511,7 +512,7 @@ def test_cocina_no_puede_cobrar_pero_si_ver_ordenes(db_e2e):
     with TestClient(app) as client:
         resp_login = client.post(
             "/auth/login",
-            data={"username": "cocina@e2e.com", "password": "Secret123!"},
+            data={"username": "cocinero@e2e.com", "password": "Secret123!"},
         )
         token = resp_login.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}

@@ -3,7 +3,7 @@ from servicios.orden_servicios import (
     actualizar_orden,
     eliminar_contenido_orden,
     guardar_contenido_orden,
-    listar_ordenes_abiertas,
+    listar_ordenes_por_estado,
     cobrar_orden,
 )
 from schemas.orden import Orden, Pedido
@@ -360,7 +360,7 @@ def test_listar_ordenes_abiertas_filtradas_por_estado_y_ordena_por_antiguedad(
     )
     db_conexion.commit()
 
-    ordenes = listar_ordenes_abiertas(cursor)
+    ordenes = listar_ordenes_por_estado(cursor)
 
     assert [orden["OrdenID"] for orden in ordenes] == [12, 13, 10]
     assert [orden["NombreCliente"] for orden in ordenes] == [

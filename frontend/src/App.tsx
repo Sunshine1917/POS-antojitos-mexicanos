@@ -20,18 +20,23 @@ export function App() {
   );
 
   const rolActual = obtenerRolActual();
-  const esCocina = rolActual === "COCINA";
-  const vistaVisible: VistaPOS = esCocina ? "ordenes" : vistaActiva;
+  const esCOCINERO = rolActual === "COCINERO";
+  const esAdmin = rolActual === "ADMINISTRADOR";
+  const vistaVisible: VistaPOS = esCOCINERO
+    ? "ordenes"
+    : vistaActiva === "trabajadores" && !esAdmin
+      ? "ordenes"
+      : vistaActiva;
 
   function iniciarNuevaOrden() {
-    if (esCocina) return;
+    if (esCOCINERO) return;
     setOrdenEditando(null);
     setModalUsuarioAbierto(false);
     setVistaActiva("platillos");
   }
 
   function iniciarEdicionOrden(comanda: ComandaDetalle) {
-    if (esCocina) return;
+    if (esCOCINERO) return;
     setOrdenEditando(comanda);
     setVistaActiva("platillos");
   }
@@ -51,7 +56,7 @@ export function App() {
       style={{
         minHeight: "100vh",
         backgroundColor: Colors.bgScreen,
-        paddingBottom: esCocina ? "2rem" : "8rem",
+        paddingBottom: esCOCINERO ? "2rem" : "8rem",
       }}
     >
       <HeaderPOS
@@ -66,8 +71,8 @@ export function App() {
         }
         textoBoton={vistaVisible === "trabajadores" ? "Nuevo" : "Nueva"}
         onNuevaOrden={() => {
-          if (esCocina) return;
-          if (vistaVisible === "trabajadores") {
+          if (esCOCINERO) return;
+          if (vistaVisible === "trabajadores" && esAdmin) {
             setModalUsuarioAbierto(true);
           } else {
             iniciarNuevaOrden();
@@ -80,7 +85,7 @@ export function App() {
       >
         {vistaVisible === "ordenes" ? (
           <VistaOrdenesAbiertas onEditarOrden={iniciarEdicionOrden} />
-        ) : vistaVisible === "trabajadores" ? (
+        ) : vistaVisible === "trabajadores" && esAdmin ? (
           <VistaUsuarios
             modalAbierto={modalUsuarioAbierto}
             onCerrarModal={() => setModalUsuarioAbierto(false)}
@@ -94,9 +99,10 @@ export function App() {
         )}
       </main>
 
-      {!esCocina && (
+      {!esCOCINERO && (
         <NavInferiorPOS
           vistaActiva={vistaVisible}
+          esAdmin={esAdmin}
           onCambiarVista={(vista) => {
             if (vista === "ordenes") setOrdenEditando(null);
             setModalUsuarioAbierto(false);

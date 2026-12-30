@@ -12,7 +12,7 @@ import {
 } from "../api/ordenes";
 import { obtenerRolActual } from "../api/auth";
 import { ModalCobrarOrden } from "../components/ModalCobrarOrden";
-import { ModalComandaCocina } from "../components/ModalComandaCocina";
+import { ModalComandaCOCINERO } from "../components/ModalComandaCocina";
 import { TarjetaOrdenActivas } from "../components/TarjetaOrdenActivas";
 import { Colors } from "../constants/Colors";
 import { useOrdenesAbiertas } from "../hooks/useOrdenesAbiertas";
@@ -28,25 +28,25 @@ const FICHAS_ESTADO: Array<{
   vacio: string;
   rolesPermitidos: string[];
 }> = [
-  {
-    valor: "ABIERTA",
-    etiqueta: "Activas",
-    vacio: "No hay órdenes activas en este momento.",
-    rolesPermitidos: ["ADMINISTRADOR", "MESERO", "COCINA"],
-  },
-  {
-    valor: "PAGADA",
-    etiqueta: "Pagadas",
-    vacio: "No hay órdenes pagadas en este momento.",
-    rolesPermitidos: ["ADMINISTRADOR", "MESERO"],
-  },
-  {
-    valor: "CANCELADA",
-    etiqueta: "Canceladas",
-    vacio: "No hay órdenes canceladas en este momento.",
-    rolesPermitidos: ["ADMINISTRADOR"],
-  },
-];
+    {
+      valor: "ABIERTA",
+      etiqueta: "Activas",
+      vacio: "No hay órdenes activas en este momento.",
+      rolesPermitidos: ["ADMINISTRADOR", "MESERO", "COCINERO"],
+    },
+    {
+      valor: "PAGADA",
+      etiqueta: "Pagadas",
+      vacio: "No hay órdenes pagadas en este momento.",
+      rolesPermitidos: ["ADMINISTRADOR", "MESERO"],
+    },
+    {
+      valor: "CANCELADA",
+      etiqueta: "Canceladas",
+      vacio: "No hay órdenes canceladas en este momento.",
+      rolesPermitidos: ["ADMINISTRADOR"],
+    },
+  ];
 
 export function VistaOrdenesAbiertas({ onEditarOrden }: Props) {
   const rolActual = obtenerRolActual() ?? "";
@@ -257,7 +257,7 @@ export function VistaOrdenesAbiertas({ onEditarOrden }: Props) {
         </div>
       )}
 
-      <ModalComandaCocina
+      <ModalComandaCOCINERO
         comanda={comandaActiva}
         onCerrar={() => setComandaActiva(null)}
       />

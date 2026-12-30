@@ -63,13 +63,13 @@ export const TarjetaOrdenActivas = ({
 }: Props) => {
   const esAbierta = orden.Estado === "ABIERTA";
   const rolActual = obtenerRolActual();
-  const esCocina = rolActual === "COCINA";
-  const puedeGestionar = esAbierta && !esCocina;
+  const esCOCINERO = rolActual === "COCINERO";
+  const puedeGestionar = esAbierta && !esCOCINERO;
   const badge = BADGE_POR_ESTADO[orden.Estado] ?? BADGE_POR_ESTADO.ABIERTA;
 
   return (
     <article style={globalStyles.tarjetaOrden}>
-      {/* Boton Cancelar: solo si esta abierta y no es cocina */}
+      {/* Boton Cancelar: solo si esta abierta y no es COCINERO */}
       {puedeGestionar && (
         <button
           type="button"

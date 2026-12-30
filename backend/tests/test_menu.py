@@ -19,7 +19,7 @@ def db_menu(tmp_path):
 
     conexion.executemany(
         "INSERT INTO ROL (Nombre) VALUES (?);",
-        [("ADMINISTRADOR",), ("MESERO",), ("COCINA",)],
+        [("ADMINISTRADOR",), ("MESERO",), ("COCINERO",)],
     )
     rol_admin_id = conexion.execute(
         "SELECT RolID FROM ROL WHERE Nombre = 'ADMINISTRADOR';"
@@ -34,14 +34,26 @@ def db_menu(tmp_path):
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, 1, ?);
         """,
-        ("Ana Admin", "admin@pos.com", hashear_password("Secret123!"), rol_admin_id, ahora),
+        (
+            "Ana Admin",
+            "admin@pos.com",
+            hashear_password("Secret123!"),
+            rol_admin_id,
+            ahora,
+        ),
     )
     conexion.execute(
         """
         INSERT INTO USUARIO (Nombre, Email, PasswordHash, RolID, Activo, FechaCreacion)
         VALUES (?, ?, ?, ?, 1, ?);
         """,
-        ("Juan Mesero", "mesero@pos.com", hashear_password("Secret123!"), rol_mesero_id, ahora),
+        (
+            "Juan Mesero",
+            "mesero@pos.com",
+            hashear_password("Secret123!"),
+            rol_mesero_id,
+            ahora,
+        ),
     )
 
     conexion.executemany(
@@ -199,6 +211,7 @@ def test_editar_y_cambiar_estado_platillo_inexistente_devuelve_404(cliente_menu)
         ).status_code
         == 404
     )
+
 
 def test_admin_crea_y_edita_modificador(cliente_menu):
     headers = obtener_headers(cliente_menu, "admin@pos.com", "Secret123!")

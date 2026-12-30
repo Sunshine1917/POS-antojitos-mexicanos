@@ -5,21 +5,25 @@ import { globalStyles } from "../styles/global-styles";
 
 export type VistaPOS = "platillos" | "ordenes" | "trabajadores";
 
-interface NavInferiorPOSProps {
+interface Props {
   vistaActiva: VistaPOS;
   onCambiarVista: (vista: VistaPOS) => void;
+  esAdmin?: boolean;
 }
 
 export const NavInferiorPOS = ({
   vistaActiva,
   onCambiarVista,
-}: NavInferiorPOSProps) => {
+  esAdmin = false,
+}: Props) => {
   const [presionado, setPresionado] = useState<VistaPOS | null>(null);
 
   const items: { id: VistaPOS; label: string; icon: string }[] = [
     { id: "platillos", label: "Platillos", icon: Icons.btnPlatillos },
     { id: "ordenes", label: "Ordenes", icon: Icons.btnOrdenes },
-    {id: "trabajadores", label: "trabajadores", icon: Icons.btnTrabajadores},
+    ...(esAdmin
+      ? [{ id: "trabajadores" as VistaPOS, label: "Trabajadores", icon: Icons.btnTrabajadores }]
+      : []),
   ];
 
   return (
