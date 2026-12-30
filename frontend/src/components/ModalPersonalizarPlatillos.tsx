@@ -124,7 +124,7 @@ export function ModalPersonalizarPlatillo({
       { titulo: "Salsa", items: salsas },
       { titulo: "Complemento", items: complementos },
       { titulo: "Modificador", items: modificadores },
-    ]: []),
+    ] : []),
   ]
 
   const hayContenidoEnMedio = modificadoresFiltrados.length > 0 || esTorta || !ocultarExtrasYNotas
@@ -249,11 +249,13 @@ export function ModalPersonalizarPlatillo({
   return (
     <div
       style={globalStyles.modalOverlay}
+      onClick={onCerrar}
       role="dialog"
       aria-modal="true"
       aria-labelledby="titulo-personalizar"
     >
-      <div style={globalStyles.modalContenedorScroll}>
+      <div style={globalStyles.modalContenedorScroll}
+      onClick={(e) => e.stopPropagation()}>
         {/* Encabezado */}
         <div style={globalStyles.modalHeader}>
           <div>
@@ -291,8 +293,8 @@ export function ModalPersonalizarPlatillo({
         )}
 
         {/* Selector de Cantidad */}
-        <div style={ hayContenidoEnMedio ? globalStyles.modalFilaCantidadPrincipal
-          :{...globalStyles.modalFilaCantidadPrincipal, borderBottom: "none"}
+        <div style={hayContenidoEnMedio ? globalStyles.modalFilaCantidadPrincipal
+          : { ...globalStyles.modalFilaCantidadPrincipal, borderBottom: "none" }
         }>
           <span style={globalStyles.modalItemNombre}>Cantidad</span>
           <div style={globalStyles.modalControlesCantidad}>
@@ -322,18 +324,18 @@ export function ModalPersonalizarPlatillo({
             <div key={seccion.titulo}>
               <p style={globalStyles.modalSeccionEtiqueta}>{seccion.titulo}</p>
               <div style={globalStyles.modalChipsContenedor}>
-                {seccion.items.map((mod)=>{
+                {seccion.items.map((mod) => {
                   const activo = modificadoresSeleccionados.some(
                     (m) => m.ModificadorID === mod.ModificadorID,
                   );
-                  return(
+                  return (
                     <button
-                    key={mod.ModificadorID}
-                    type="button"
-                    onClick={() => alternarModificador(mod)}
-                    style={activo ? globalStyles.modalChipModificadorActivo
-                      : globalStyles.modalChipModificador
-                    }>
+                      key={mod.ModificadorID}
+                      type="button"
+                      onClick={() => alternarModificador(mod)}
+                      style={activo ? globalStyles.modalChipModificadorActivo
+                        : globalStyles.modalChipModificador
+                      }>
                       {limpiarEtiquetaModificador(mod.Name)}
                     </button>
                   )
@@ -485,4 +487,4 @@ export function ModalPersonalizarPlatillo({
       </div>
     </div>
   );
-}
+} 
