@@ -667,6 +667,7 @@ export const globalStyles = {
     fontSize: "11.5pt",
     color: Colors.talaveraBlue,
     margin: "0 0 8px 0",
+    textAlign: "left"
   },
 
   modalChipsContenedor: {
@@ -677,24 +678,26 @@ export const globalStyles = {
 
   modalChipModificador: {
     padding: "8px 14px",
-    borderRadius: "999px",
+    borderRadius: "50px",
     border: `1.5px solid ${Colors.talaveraBlue}`,
     backgroundColor: Colors.bgCard,
     color: Colors.textDark,
     fontWeight: "bold",
-    fontSize: "10.5pt",
+    fontSize: "10pt",
     cursor: "pointer",
+    boxShadow: "0px 2px 8px 0px rgba(51, 16, 11, 0.2)",
   },
 
   modalChipModificadorActivo: {
     padding: "8px 14px",
-    borderRadius: "999px",
+    borderRadius: "50px",
     border: `1.5px solid ${Colors.brandPrimary}`,
     backgroundColor: Colors.brandPrimary,
     color: Colors.textLight,
     fontWeight: "bold",
-    fontSize: "10.5pt",
+    fontSize: "10pt",
     cursor: "pointer",
+    boxShadow: "0px 2px 8px 0px rgba(51, 16, 11, 0.3)",
   },
 
   modalFilaSelectorSubplatillo: {
