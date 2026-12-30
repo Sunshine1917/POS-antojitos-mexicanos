@@ -225,14 +225,14 @@ def devolver_ordenes(
     ],
     estado: Literal["ABIERTA", "PAGADA", "CANCELADA"] = Query(default="ABIERTA"),
 ):
-    rol = str(usuario_actual.get("rol", "")).upper()
+    rol = str(usuario_actual.get("Rol", "")).upper()
 
     if estado == "CANCELADA" and rol != "ADMINISTRADOR":
         raise HTTPException(
             status_code=403,
             detail="Solo el administrador puede ver órdenes canceladas",
         )
-
+ 
     return listar_ordenes_por_estado(cursor, estado)
 
     # ======= PUT =======
