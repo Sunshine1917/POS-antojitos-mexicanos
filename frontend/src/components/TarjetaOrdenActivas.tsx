@@ -3,6 +3,7 @@ import type { EstadoOrden, OrdenAbierta } from "../api/ordenes";
 import { globalStyles } from "../styles/global-styles";
 import { BotonAccionPOS } from "./BotonAccionPOS";
 import { Icons } from "../assets/icons";
+import { obtenerRolActual } from "../api/auth";
 
 interface Props {
   orden: OrdenAbierta;
@@ -61,23 +62,27 @@ export const TarjetaOrdenActivas = ({
   onEliminar,
 }: Props) => {
   const esAbierta = orden.Estado === "ABIERTA";
+  const rolActual = obtenerRolActual();
+  const esCocina = rolActual === "COCINA";
+  const puedeGestionar = esAbierta && !esCocina;
   const badge = BADGE_POR_ESTADO[orden.Estado] ?? BADGE_POR_ESTADO.ABIERTA;
 
   return (
     <article style={globalStyles.tarjetaOrden}>
-      {/* Número de turno visual, Cliente/Folio/Hora/Estado, Total y Botón Cancelar */}
-      {esAbierta && (
-            <button
-              type="button"
-              disabled={deshabilitado}
-              onClick={() => onEliminar(orden)}
-              style={globalStyles.botonEliminarOrden}
-              aria-label={`Cancelar orden #${orden.OrdenID}`}
-              title="Cancelar orden"
-            >
-              ✕
-            </button>
-          )}
+      {/* Boton Cancelar: solo si esta abierta y no es cocina */}
+      {puedeGestionar && (
+        <button
+          type="button"
+          disabled={deshabilitado}
+          onClick={() => onEliminar(orden)}
+          style={globalStyles.botonEliminarOrden}
+          aria-label={`Cancelar orden #${orden.OrdenID}`}
+          title="Cancelar orden"
+        >
+          ✕
+        </button>
+      )}
+
       <div style={globalStyles.tarjetaHeader}>
         <div style={globalStyles.tarjetaInfoGrupo}>
           <span style={globalStyles.badgeOrden}>{numeroTurno}</span>
@@ -85,7 +90,7 @@ export const TarjetaOrdenActivas = ({
           <div style={globalStyles.modalItemInfo}>
             <div style={globalStyles.clienteNombre}>{orden.NombreCliente}</div>
             <div style={globalStyles.clienteSubtexto}>
-                {formatearHora(orden.FechaHora)}{" "}
+              {formatearHora(orden.FechaHora)}{" "}
               <span style={badge.estilo}>{badge.texto}</span>
             </div>
           </div>
@@ -96,9 +101,9 @@ export const TarjetaOrdenActivas = ({
         </div>
       </div>
 
-      {/* Botones de acción según el estado de la orden */}
+      {/* Botones de accion segun el estado y el rol */}
       <div style={globalStyles.filaBotones}>
-        {esAbierta && (
+        {puedeGestionar && (
           <BotonAccionPOS
             label="Editar"
             icon={Icons.editar}
@@ -114,7 +119,7 @@ export const TarjetaOrdenActivas = ({
           variante="blanco"
           onPress={() => onVerComanda(orden)}
         />
-        {esAbierta && (
+        {puedeGestionar && (
           <BotonAccionPOS
             label="Cobrar"
             icon={Icons.cobrar}

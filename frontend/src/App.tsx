@@ -1,12 +1,13 @@
 import { useState } from "react";
+import { obtenerRolActual } from "./api/auth";
 import type { ComandaDetalle } from "./api/ordenes";
 import { HeaderPOS } from "./components/HeaderPOS";
 import { NavInferiorPOS, type VistaPOS } from "./components/NavInferiorPOS";
 import { Colors } from "./constants/Colors";
-import { VistaBienvenida } from "./views/VistaBienvenida"
+import { VistaBienvenida } from "./views/VistaBienvenida";
 import { VistaOrdenesAbiertas } from "./views/VistaOrdenesAbiertas";
 import { VistaPlatillos } from "./views/VistaPlatillos";
-import { VistaUsuarios } from "./views/VistaUsuarios"
+import { VistaUsuarios } from "./views/VistaUsuarios";
 
 type PantallaApp = "bienvenida" | "login" | "pos";
 
@@ -18,13 +19,19 @@ export function App() {
     null,
   );
 
+  const rolActual = obtenerRolActual();
+  const esCocina = rolActual === "COCINA";
+  const vistaVisible: VistaPOS = esCocina ? "ordenes" : vistaActiva;
+
   function iniciarNuevaOrden() {
+    if (esCocina) return;
     setOrdenEditando(null);
     setModalUsuarioAbierto(false);
     setVistaActiva("platillos");
   }
 
   function iniciarEdicionOrden(comanda: ComandaDetalle) {
+    if (esCocina) return;
     setOrdenEditando(comanda);
     setVistaActiva("platillos");
   }
@@ -44,22 +51,23 @@ export function App() {
       style={{
         minHeight: "100vh",
         backgroundColor: Colors.bgScreen,
-        paddingBottom: "8rem",
+        paddingBottom: esCocina ? "2rem" : "8rem",
       }}
     >
       <HeaderPOS
         subtitulo={
-          vistaActiva === "ordenes"
+          vistaVisible === "ordenes"
             ? "Ordenes abiertas"
-            : vistaActiva === "trabajadores"
+            : vistaVisible === "trabajadores"
               ? "Trabajadores"
               : ordenEditando
                 ? `Editando #${ordenEditando.OrdenID}`
                 : "Platillos"
         }
-        textoBoton={vistaActiva === "trabajadores" ? "Nuevo" : "Nueva"}
+        textoBoton={vistaVisible === "trabajadores" ? "Nuevo" : "Nueva"}
         onNuevaOrden={() => {
-          if (vistaActiva === "trabajadores") {
+          if (esCocina) return;
+          if (vistaVisible === "trabajadores") {
             setModalUsuarioAbierto(true);
           } else {
             iniciarNuevaOrden();
@@ -70,9 +78,9 @@ export function App() {
       <main
         style={{ maxWidth: "480px", margin: "0 auto", padding: "1.5rem 1rem" }}
       >
-        {vistaActiva === "ordenes" ? (
+        {vistaVisible === "ordenes" ? (
           <VistaOrdenesAbiertas onEditarOrden={iniciarEdicionOrden} />
-        ) : vistaActiva === "trabajadores" ? (
+        ) : vistaVisible === "trabajadores" ? (
           <VistaUsuarios
             modalAbierto={modalUsuarioAbierto}
             onCerrarModal={() => setModalUsuarioAbierto(false)}
@@ -86,14 +94,16 @@ export function App() {
         )}
       </main>
 
-      <NavInferiorPOS
-        vistaActiva={vistaActiva}
-        onCambiarVista={(vista) => {
-          if (vista === "ordenes") setOrdenEditando(null);
-          setModalUsuarioAbierto(false);
-          setVistaActiva(vista);
-        }}
-      />
+      {!esCocina && (
+        <NavInferiorPOS
+          vistaActiva={vistaVisible}
+          onCambiarVista={(vista) => {
+            if (vista === "ordenes") setOrdenEditando(null);
+            setModalUsuarioAbierto(false);
+            setVistaActiva(vista);
+          }}
+        />
+      )}
     </div>
   );
 }

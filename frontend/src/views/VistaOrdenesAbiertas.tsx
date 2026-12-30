@@ -25,19 +25,34 @@ interface Props {
 const FICHAS_ESTADO: Array<{
   valor: EstadoOrden;
   etiqueta: string;
-  soloAdmin?: boolean;
+  vacio: string;
+  rolesPermitidos: string[];
 }> = [
-    { valor: "ABIERTA", etiqueta: "Activas" },
-    { valor: "PAGADA", etiqueta: "Pagadas" },
-    { valor: "CANCELADA", etiqueta: "Canceladas", soloAdmin: true },
-  ];
+  {
+    valor: "ABIERTA",
+    etiqueta: "Activas",
+    vacio: "No hay órdenes activas en este momento.",
+    rolesPermitidos: ["ADMINISTRADOR", "MESERO", "COCINA"],
+  },
+  {
+    valor: "PAGADA",
+    etiqueta: "Pagadas",
+    vacio: "No hay órdenes pagadas en este momento.",
+    rolesPermitidos: ["ADMINISTRADOR", "MESERO"],
+  },
+  {
+    valor: "CANCELADA",
+    etiqueta: "Canceladas",
+    vacio: "No hay órdenes canceladas en este momento.",
+    rolesPermitidos: ["ADMINISTRADOR"],
+  },
+];
 
 export function VistaOrdenesAbiertas({ onEditarOrden }: Props) {
-  const rolActual = obtenerRolActual();
-  const esAdmin = rolActual === "ADMINISTRADOR";
+  const rolActual = obtenerRolActual() ?? "";
 
-  const fichasDisponibles = FICHAS_ESTADO.filter(
-    (ficha) => !ficha.soloAdmin || esAdmin,
+  const fichasDisponibles = FICHAS_ESTADO.filter((ficha) =>
+    ficha.rolesPermitidos.includes(rolActual),
   );
 
   const [estadoActivo, setEstadoActivo] = useState<EstadoOrden>("ABIERTA");
@@ -54,6 +69,10 @@ export function VistaOrdenesAbiertas({ onEditarOrden }: Props) {
   const [ticketActivo, setTicketActivo] = useState<TicketDetalle | null>(null);
   const [cobrando, setCobrando] = useState(false);
   const [errorCobro, setErrorCobro] = useState<string | null>(null);
+
+  const mensajeVacio =
+    FICHAS_ESTADO.find((f) => f.valor === estadoActivo)?.vacio ??
+    "No hay órdenes en este momento.";
 
   const ordenesFiltradas = ordenes.filter((orden) => {
     const texto = busqueda.trim().toLowerCase();
@@ -164,34 +183,36 @@ export function VistaOrdenesAbiertas({ onEditarOrden }: Props) {
       </div>
 
       {/* Fichas de estado según el rol */}
-      <div
-        role="tablist"
-        aria-label="Filtrar órdenes por estado"
-        style={globalStyles.categoriasFila}
-      >
-        {fichasDisponibles.map((ficha) => {
-          const activa = estadoActivo === ficha.valor;
-          return (
-            <button
-              key={ficha.valor}
-              type="button"
-              role="tab"
-              aria-selected={activa}
-              onClick={() => {
-                setErrorAccion(null);
-                setEstadoActivo(ficha.valor);
-              }}
-              style={
-                activa
-                  ? globalStyles.categoriaPillActiva
-                  : globalStyles.categoriaPill
-              }
-            >
-              {ficha.etiqueta}
-            </button>
-          );
-        })}
-      </div>
+      {fichasDisponibles.length > 1 && (
+        <div
+          role="tablist"
+          aria-label="Filtrar órdenes por estado"
+          style={globalStyles.categoriasFila}
+        >
+          {fichasDisponibles.map((ficha) => {
+            const activa = estadoActivo === ficha.valor;
+            return (
+              <button
+                key={ficha.valor}
+                type="button"
+                role="tab"
+                aria-selected={activa}
+                onClick={() => {
+                  setErrorAccion(null);
+                  setEstadoActivo(ficha.valor);
+                }}
+                style={
+                  activa
+                    ? globalStyles.categoriaPillActiva
+                    : globalStyles.categoriaPill
+                }
+              >
+                {ficha.etiqueta}
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {errorAccion && (
         <p role="alert" style={globalStyles.modalErrorTexto}>
@@ -215,7 +236,7 @@ export function VistaOrdenesAbiertas({ onEditarOrden }: Props) {
         <p role="status" style={{ color: Colors.textMuted }}>
           {busqueda.trim()
             ? "No se encontraron órdenes con esa búsqueda."
-            : `No hay órdenes ${estadoActivo.toLowerCase()}s en este momento.`}
+            : mensajeVacio}
         </p>
       )}
 
