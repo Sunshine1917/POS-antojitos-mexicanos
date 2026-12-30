@@ -110,8 +110,9 @@ export function ModalPersonalizarPlatillo({
 
   // Obtiene la imagen actual tomando en cuenta los modificadores seleccionados
   const nombresModificadores = modificadoresSeleccionados.map((m) => m.Name);
+  const nombreParaImagen = tituloPersonalizado || platillo.Name; // o el nombre de tu prop
   const imagenActual = obtenerImagenPlatillo(
-    platillo.Name,
+    nombreParaImagen,
     nombresModificadores,
   );
 
@@ -253,19 +254,18 @@ export function ModalPersonalizarPlatillo({
         </div>
 
         {/* Vista previa de imagen (se actualiza al elegir sabor) */}
-        {esBebida && (
+        {/* Vista previa de imagen */}
+        {imagenActual && (
           <div style={globalStyles.modalVistaPreviaImagenCaja}>
-            {imagenActual && (
-              <img
-                src={imagenActual}
-                alt={
-                  nombresModificadores.length > 0
-                    ? `${platillo.Name} - ${nombresModificadores.join(", ")}`
-                    : platillo.Name
-                }
-                style={globalStyles.modalVistaPreviaImagen}
-              />
-            )}
+            <img
+              src={imagenActual}
+              alt={
+                nombresModificadores.length > 0
+                  ? `${platillo.Name} - ${nombresModificadores.join(", ")}`
+                  : platillo.Name
+              }
+              style={globalStyles.modalVistaPreviaImagen}
+            />
           </div>
         )}
 
