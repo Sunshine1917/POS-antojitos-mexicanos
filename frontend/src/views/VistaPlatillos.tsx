@@ -23,6 +23,7 @@ import {
   ORDENES_RAPIDAS,
   type OrdenRapidaConfig,
 } from "../config/accesosRapidos";
+import type { ItemComanda } from "../utils/comandaCalculos";
 
 interface Props {
   ordenEditando?: ComandaDetalle | null;
@@ -47,6 +48,7 @@ export function VistaPlatillos({
     useState<PlatilloMenu | null>(null);
   const [cantidadInicialModal, setCantidadInicialModal] = useState(1);
   const [tituloModalPersonalizar, setTituloModalPersonalizar] = useState<string | null>(null);
+  const [itemEditandoComanda, setItemEditandoComanda] = useState<ItemComanda | null>(null);
 
   const {
     platillos,
@@ -63,6 +65,7 @@ export function VistaPlatillos({
     eliminarItem,
     limpiarComanda,
     agregarPersonalizado,
+    actualizarItem,
     cargarDesdeComanda,
   } = useComanda();
 
@@ -225,16 +228,24 @@ export function VistaPlatillos({
         platillo={platilloPersonalizando}
         cantidadInicial={cantidadInicialModal}
         tituloPersonalizado={tituloModalPersonalizar}
+        itemEditando={itemEditandoComanda}
         catalogoPlatillos={platillos}
         modificadoresDisponibles={modificadores}
         onCerrar={() => {
+          const veniaDeResumen = itemEditandoComanda !== null;
           setPlatilloPersonalizando(null);
+          setItemEditandoComanda(null);
           setCantidadInicialModal(1);
           setTituloModalPersonalizar(null);
+          if (veniaDeResumen) setModalResumenAbierto(true);
         }}
         onConfirmar={(platilloPersonalizado) => {
           setMensajeExito(null);
-          agregarPersonalizado(platilloPersonalizado);
+          if (itemEditandoComanda) {
+            actualizarItem(itemEditandoComanda.comandaID, platilloPersonalizado);
+          } else {
+            agregarPersonalizado(platilloPersonalizado);
+          }
         }}
       />
 
@@ -248,6 +259,18 @@ export function VistaPlatillos({
         onCambiarNombreCliente={setNombreCliente}
         onCambiarCantidad={cambiarCantidad}
         onEliminaPlatillo={eliminarItem}
+        onEditarPlatillo={(item) => {
+          const platilloEncontrado = platillos.find(
+            (p) => p.PlatilloID === item.PlatilloID,
+          );
+          if (!platilloEncontrado) return;
+
+          setModalResumenAbierto(false);
+          setItemEditandoComanda(item);
+          setCantidadInicialModal(item.Cantidad);
+          setTituloModalPersonalizar(null);
+          setPlatilloPersonalizando(platilloEncontrado);
+        }}
         onCerrar={() => {
           if (!enviandoOrden) {
             setModalResumenAbierto(false);

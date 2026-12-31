@@ -21,6 +21,7 @@ interface Props {
   platillo: PlatilloMenu | null;
   cantidadInicial?: number;
   tituloPersonalizado?: string | null;
+  itemEditando?: ItemComanda | null;
   catalogoPlatillos: PlatilloMenu[];
   modificadoresDisponibles: ModificadorCatalogo[];
   onCerrar: () => void;
@@ -67,6 +68,7 @@ export function ModalPersonalizarPlatillo({
   platillo,
   cantidadInicial = 1,
   tituloPersonalizado = null,
+  itemEditando = null,
   catalogoPlatillos,
   modificadoresDisponibles,
   onCerrar,
@@ -82,13 +84,20 @@ export function ModalPersonalizarPlatillo({
 
   useEffect(() => {
     if (abierto && platillo) {
-      setCantidad(cantidadInicial);
-      setModificadoresSeleccionados([]);
-      setNotas("");
-      setContiene([]);
+      if (itemEditando) {
+        setCantidad(itemEditando.Cantidad);
+        setModificadoresSeleccionados(itemEditando.Modificadores);
+        setNotas(itemEditando.Notas);
+        setContiene(itemEditando.Contiene);
+      } else {
+        setCantidad(cantidadInicial);
+        setModificadoresSeleccionados([]);
+        setNotas("");
+        setContiene([]);
+      }
       setSubPlatilloIdSeleccionado("");
     }
-  }, [abierto, platillo, cantidadInicial]);
+  }, [abierto, platillo, cantidadInicial, itemEditando]);
 
   if (!abierto || !platillo) {
     return null;
@@ -498,7 +507,7 @@ export function ModalPersonalizarPlatillo({
             onClick={manejarConfirmar}
             style={globalStyles.modalBotonConfirmar}
           >
-            Agregar a la comanda
+            {itemEditando ? "Guardar cambios" : "Agregar a la comanda"}
           </button>
         </div>
       </div>

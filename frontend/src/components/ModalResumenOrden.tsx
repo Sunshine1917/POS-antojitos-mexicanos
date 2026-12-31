@@ -13,6 +13,7 @@ interface Props {
   onCambiarNombreCliente: (nombre: string) => void;
   onCambiarCantidad: (comandaID: string, delta: number) => void;
   onEliminaPlatillo: (comandaID: string) => void;
+  onEditarPlatillo: (item: ItemComanda) => void;
   onCerrar: () => void;
   onConfirmarOrden: () => Promise<void>;
 }
@@ -27,6 +28,7 @@ export function ModalResumenOrden({
   onCambiarNombreCliente,
   onCambiarCantidad,
   onEliminaPlatillo,
+  onEditarPlatillo,
   onCerrar,
   onConfirmarOrden,
 }: Props) {
@@ -86,10 +88,18 @@ export function ModalResumenOrden({
               const totalRenglon = calcularTotalLinea(item);
               return (
                 <div key={item.comandaID} style={globalStyles.modalRenglonItem}>
-                  <div style={globalStyles.modalItemInfo}>
+                  <div
+                    style={{ ...globalStyles.modalItemInfo, cursor: "pointer" }}
+                    onClick={() => {
+                      if (!enviando) onEditarPlatillo(item);
+                    }}
+                  >
                     <button
                       type="button"
-                      onClick={() => onEliminaPlatillo(item.comandaID)}
+                      onClick={(e) => {
+                        e.stopPropagation(); // 👈 evita que se abra la edición al picar "Quitar"
+                        onEliminaPlatillo(item.comandaID);
+                      }}
                       disabled={enviando}
                       aria-label={`Eliminar ${item.NombrePlatillo}`}
                       style={globalStyles.modalBotonQuitar}

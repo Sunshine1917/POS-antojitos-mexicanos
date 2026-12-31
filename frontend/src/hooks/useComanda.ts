@@ -12,18 +12,6 @@ function generarUid(): string {
   return `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`;
 }
 
-function esRenglonSencilloMismoPlatillo(
-  item: ItemComanda,
-  platilloID: number,
-): boolean {
-  return (
-    item.PlatilloID === platilloID &&
-    item.Modificadores.length === 0 &&
-    item.Notas.trim() === "" &&
-    item.Contiene.length === 0
-  );
-}
-
 function resolverModificadorCatalogo(
   nombreMod: string,
   catalogoModificadores: ModificadorCatalogo[],
@@ -125,71 +113,24 @@ export function useComanda() {
   const [items, setItems] = useState<ItemComanda[]>([]);
   const [nombreCliente, setNombreCliente] = useState("");
 
-  function agregarRapido(platillo: PlatilloMenu) {
-    setItems((prevItems) => {
-      const indiceExistente = prevItems.findIndex((item) =>
-        esRenglonSencilloMismoPlatillo(item, platillo.PlatilloID),
-      );
-
-      if (indiceExistente !== -1) {
-        return prevItems.map((item, indice) =>
-          indice === indiceExistente
-            ? { ...item, Cantidad: item.Cantidad + 1 }
-            : item,
-        );
-      }
-
-      const nuevoItem: ItemComanda = {
-        comandaID: generarUid(),
-        PlatilloID: platillo.PlatilloID,
-        NombrePlatillo: platillo.Name,
-        PrecioBase: Number(platillo.PrecioActual),
-        Cantidad: 1,
-        Modificadores: [],
-        Notas: "",
-        Contiene: [],
-      };
-
-      return [...prevItems, nuevoItem];
-    });
-  }
-
-  function agregarConCantidad(platillo: PlatilloMenu, cantidad: number) {
-    if (cantidad <= 0) return;
-
-    setItems((prevItems) => {
-      const indiceExistente = prevItems.findIndex((item) =>
-        esRenglonSencilloMismoPlatillo(item, platillo.PlatilloID),
-      );
-
-      if (indiceExistente !== -1) {
-        return prevItems.map((item, indice) =>
-          indice === indiceExistente
-            ? { ...item, Cantidad: item.Cantidad + cantidad }
-            : item,
-        );
-      }
-
-      const nuevoItem: ItemComanda = {
-        comandaID: generarUid(),
-        PlatilloID: platillo.PlatilloID,
-        NombrePlatillo: platillo.Name,
-        PrecioBase: Number(platillo.PrecioActual),
-        Cantidad: cantidad,
-        Modificadores: [],
-        Notas: "",
-        Contiene: [],
-      };
-
-      return [...prevItems, nuevoItem];
-    });
-  }
-
   function agregarPersonalizado(nuevoItem: Omit<ItemComanda, "comandaID">) {
     setItems((prevItems) => [
       ...prevItems,
       { ...nuevoItem, comandaID: generarUid() },
     ]);
+  }
+
+  function actualizarItem(
+    uid: string,
+    datosActualizados: Omit<ItemComanda, "comandaID">,
+  ) {
+    setItems((prevItems) =>
+      prevItems.map((item) =>
+        item.comandaID === uid
+          ? { ...datosActualizados, comandaID: uid }
+          : item,
+      ),
+    );
   }
 
   function cambiarCantidad(uid: string, delta: number) {
@@ -239,9 +180,8 @@ export function useComanda() {
     setNombreCliente,
     totalArticulos,
     subtotal,
-    agregarRapido,
-    agregarConCantidad,
     agregarPersonalizado,
+    actualizarItem,
     cambiarCantidad,
     eliminarItem,
     limpiarComanda,
