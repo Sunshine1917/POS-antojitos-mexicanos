@@ -89,7 +89,6 @@ export const globalStyles = {
     borderRadius: "0 0 24px 24px",
     boxShadow: "0px 2px 8px 0px rgba(51, 16, 11, 0.5)",
     padding: "11px 16px",
-    paddingTop: "max(11px, env(safe-area-inset-top))",
     minHeight: "64px",
     display: "flex",
     alignItems: "center",
@@ -768,6 +767,20 @@ export const globalStyles = {
     alignItems: "center",
     justifyContent: "space-between",
     width: "100%",
+  },
+
+  modalSubSeccion: {
+    display: "flex",
+    flexDirection: "column" as const,
+    gap: "6px",
+  },
+  modalSubSeccionEtiqueta: {
+    margin: 0,
+    fontSize: "12px",
+    fontWeight: 700,
+    textTransform: "uppercase" as const,
+    letterSpacing: "0.04em",
+    color: Colors.textMuted,
   },
 
   modalRenglonSubplatilloColumna: {

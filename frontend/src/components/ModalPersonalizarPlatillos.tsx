@@ -40,12 +40,6 @@ function filtrarModificadoresPorPlatillo(
   );
 }
 
-function formatearEtiquetaPrecioExtra(extra: number): string {
-  if (extra > 0) return ` (+${formatearPesos(extra)})`;
-  if (extra < 0) return ` (-${formatearPesos(Math.abs(extra))})`;
-  return "";
-}
-
 function esPlatilloBebida(platillo: PlatilloMenu): boolean {
   const nombre = platillo.Name.toLowerCase();
   return (
@@ -388,6 +382,25 @@ export function ModalPersonalizarPlatillo({
                     modificadoresDisponibles,
                   );
                   const totalSub = calcularTotalLinea(sub);
+                  const salsasSub = modsPermitidosSub.filter((mod) =>
+                    esModificadorSalsa(mod.Name),
+                  );
+                  const saboresSub = modsPermitidosSub.filter((mod) =>
+                    esModificadorSabor(mod.Name),
+                  );
+                  const complementosSub = modsPermitidosSub.filter((mod) =>
+                    esModificadorComplemento(mod.Name),
+                  );
+                  const modificadoresSub = modsPermitidosSub.filter((mod) =>
+                    esModificador(mod.Name),
+                  );
+
+                  const seccionesSub = [
+                    { titulo: "Sabor", items: saboresSub },
+                    { titulo: "Salsa", items: salsasSub },
+                    { titulo: "Complemento", items: complementosSub },
+                    { titulo: "Modificador", items: modificadoresSub },
+                  ];
 
                   return (
                     <li
@@ -417,32 +430,36 @@ export function ModalPersonalizarPlatillo({
                         </div>
                       </div>
 
-                      {modsPermitidosSub.length > 0 && (
-                        <div style={globalStyles.modalChipsContenedor}>
-                          {modsPermitidosSub.map((mod) => {
-                            const activo = sub.Modificadores.some(
-                              (m) => m.ModificadorID === mod.ModificadorID,
-                            );
-                            const extra = Number(mod.PrecioExtra);
-                            return (
-                              <button
-                                key={mod.ModificadorID}
-                                type="button"
-                                onClick={() =>
-                                  alternarModificadorSubPlatillo(idx, mod)
-                                }
-                                style={
-                                  activo
-                                    ? globalStyles.modalChipSubModificadorActivo
-                                    : globalStyles.modalChipSubModificador
-                                }
-                              >
-                                {mod.Name}
-                                {formatearEtiquetaPrecioExtra(extra)}
-                              </button>
-                            );
-                          })}
-                        </div>
+                      {seccionesSub.map(
+                        (seccion) =>
+                          seccion.items.length > 0 && (
+                            <div key={seccion.titulo} style={globalStyles.modalSubSeccion}>
+                              <p style={globalStyles.modalSubSeccionEtiqueta}>
+                                {seccion.titulo}
+                              </p>
+                              <div style={globalStyles.modalChipsContenedor}>
+                                {seccion.items.map((mod) => {
+                                  const activo = sub.Modificadores.some(
+                                    (m) => m.ModificadorID === mod.ModificadorID,
+                                  );
+                                  return (
+                                    <button
+                                      key={mod.ModificadorID}
+                                      type="button"
+                                      onClick={() => alternarModificadorSubPlatillo(idx, mod)}
+                                      style={
+                                        activo
+                                          ? globalStyles.modalChipSubModificadorActivo
+                                          : globalStyles.modalChipSubModificador
+                                      }
+                                    >
+                                      {limpiarEtiquetaModificador(mod.Name)}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ),
                       )}
                     </li>
                   );
