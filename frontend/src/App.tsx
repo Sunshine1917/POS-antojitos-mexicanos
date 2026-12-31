@@ -13,7 +13,7 @@ type PantallaApp = "bienvenida" | "login" | "pos";
 
 export function App() {
   const [pantalla, setPantalla] = useState<PantallaApp>("bienvenida");
-  const [vistaActiva, setVistaActiva] = useState<VistaPOS>("ordenes");
+  const [vistaActiva, setVistaActiva] = useState<VistaPOS>("platillos");
   const [modalUsuarioAbierto, setModalUsuarioAbierto] = useState(false);
   const [ordenEditando, setOrdenEditando] = useState<ComandaDetalle | null>(
     null,

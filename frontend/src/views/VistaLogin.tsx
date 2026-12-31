@@ -43,33 +43,43 @@ export function VistaLogin({ visible, onLoginExitoso, onCerrar }: Props) {
     }, []);
 
     function handleCerrar() {
+    if (offsetTeclado > 0) {
         if (document.activeElement instanceof HTMLElement) {
             document.activeElement.blur();
         }
-        setError(null);
-        onCerrar?.();
+        return;
     }
+    setError(null);
+    onCerrar?.();
+}
 
     async function handleSubmit(e: React.FormEvent) {
         e.preventDefault();
+        console.log("1. Submit disparado", { correo, cargando });
         setError(null);
         setCargando(true);
 
         try {
+            console.log("2. Llamando iniciarSesion...");
             await iniciarSesion(correo, contrasena);
+            console.log("3. Login OK, llamando onLoginExitoso");
             onLoginExitoso();
         } catch (err) {
+            console.error("4. Error en login:", err);
             setError(
                 err instanceof Error ? err.message : "No se pudo iniciar sesión"
             );
         } finally {
+            console.log("5. Finally ejecutado");
             setCargando(false);
         }
     }
 
     const transformStyle = !visible
-        ? "translateY(100%)"
-        : `translateY(-${offsetTeclado}px)`;
+    ? "translateY(100%)"
+    : offsetTeclado > 0
+      ? `translateY(-${offsetTeclado + 16}px)`
+      : "translateY(0)";
 
     return (
         <>
@@ -123,6 +133,9 @@ export function VistaLogin({ visible, onLoginExitoso, onCerrar }: Props) {
                                 <input
                                     id="login-correo"
                                     type="email"
+                                    autoCapitalize="none"
+                                    autoCorrect="off"
+                                    spellCheck={false}
                                     placeholder="usuario@gmail.com"
                                     value={correo}
                                     onChange={(e) => setCorreo(e.target.value)}
@@ -191,6 +204,7 @@ export function VistaLogin({ visible, onLoginExitoso, onCerrar }: Props) {
                             onPointerDown={() => setPressed(true)}
                             onPointerUp={() => setPressed(false)}
                             onPointerLeave={() => setPressed(false)}
+                            onMouseDown={(e) => e.preventDefault()}
                             style={{
                                 ...s.botonAcceder,
                                 opacity: cargando ? 0.65 : pressed ? 0.78 : 1,

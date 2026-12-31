@@ -89,6 +89,7 @@ export const globalStyles = {
     borderRadius: "0 0 24px 24px",
     boxShadow: "0px 2px 8px 0px rgba(51, 16, 11, 0.5)",
     padding: "11px 16px",
+    paddingTop: "max(11px, env(safe-area-inset-top))",
     minHeight: "64px",
     display: "flex",
     alignItems: "center",
