@@ -59,8 +59,6 @@ export function VistaPlatillos({
     items,
     totalArticulos,
     subtotal,
-    agregarRapido,
-    agregarConCantidad,
     cambiarCantidad,
     eliminarItem,
     limpiarComanda,
@@ -81,16 +79,6 @@ export function VistaPlatillos({
     categoriaActiva,
     busqueda,
   );
-
-  function manejarOrdenRapida(opcion: OrdenRapidaConfig) {
-    const platilloEncontrado = platillos.find(
-      (p) => p.PlatilloID === opcion.platilloId,
-    );
-    if (!platilloEncontrado) return;
-
-    setMensajeExito(null);
-    agregarConCantidad(platilloEncontrado, opcion.cantidad);
-  }
 
   function manejarSelecionarOrdenRapida(
     platillo: PlatilloMenu,
@@ -214,16 +202,11 @@ export function VistaPlatillos({
           catalogoCompleto={platillos}
           ordenesRapidas={ordenesRapidasActivas}
           onSeleccionarOrdenRapida={manejarSelecionarOrdenRapida}
-          onAgregarOrdenRapida={manejarOrdenRapida}
           onSeleccionarPlatillo={(platillo: PlatilloMenu) => {
             setMensajeExito(null);
             setCantidadInicialModal(1);
             setTituloModalPersonalizar(null);
             setPlatilloPersonalizando(platillo);
-          }}
-          onAgregarRapido={(platillo) => {
-            setMensajeExito(null);
-            agregarRapido(platillo);
           }}
         />
       )}

@@ -12,9 +12,7 @@ interface Props {
     platillo: PlatilloMenu,
     opcion: OrdenRapidaConfig,
   ) => void;
-  onAgregarOrdenRapida?: (opcion: OrdenRapidaConfig) => void;
   onSeleccionarPlatillo: (platillo: PlatilloMenu) => void;
-  onAgregarRapido: (platillo: PlatilloMenu) => void;
 }
 
 export function CatalogoPlatillos({
@@ -22,9 +20,7 @@ export function CatalogoPlatillos({
   catalogoCompleto,
   ordenesRapidas = [],
   onSeleccionarOrdenRapida,
-  onAgregarOrdenRapida,
   onSeleccionarPlatillo,
-  onAgregarRapido,
 }: Props) {
   const tarjetasRapidas = ordenesRapidas
     .map((opcion) => ({
@@ -61,8 +57,6 @@ export function CatalogoPlatillos({
             onClick={() => {
               if (onSeleccionarOrdenRapida) {
                 onSeleccionarOrdenRapida(platillo, opcion);
-              } else {
-                onAgregarOrdenRapida?.(opcion);
               }
             }}
             onKeyDown={(e) => {
@@ -70,8 +64,6 @@ export function CatalogoPlatillos({
                 e.preventDefault();
                 if (onSeleccionarOrdenRapida) {
                   onSeleccionarOrdenRapida(platillo, opcion);
-                } else {
-                  onAgregarOrdenRapida?.(opcion);
                 }
               }
             }}
@@ -96,18 +88,6 @@ export function CatalogoPlatillos({
               <span style={globalStyles.platilloPrecio}>
                 {formatearPesos(precioTotalOrden)}
               </span>
-
-              <button
-                type="button"
-                aria-label={`Agregar ${opcion.etiqueta}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAgregarOrdenRapida?.(opcion);
-                }}
-                style={globalStyles.botonAgregarCircular}
-              >
-                +
-              </button>
             </div>
           </div>
         );
@@ -147,18 +127,6 @@ export function CatalogoPlatillos({
               <span style={globalStyles.platilloPrecio}>
                 {formatearPesos(platillo.PrecioActual)}
               </span>
-
-              <button
-                type="button"
-                aria-label={`Agregar ${platillo.Name}`}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onAgregarRapido(platillo);
-                }}
-                style={globalStyles.botonAgregarCircular}
-              >
-                +
-              </button>
             </div>
           </div>
         );
